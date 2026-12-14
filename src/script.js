@@ -30,7 +30,9 @@ export const OPENING = {
 };
 export const ABOUT = {
   lines: [
-    { who: 'clawd', text: '먼저 {OWNER} 님을 소개할게요. 뮤지컬을 전공했지만, 게임을 정말 좋아하는 사람이에요.' },
+    { who: 'codex', text: '메뉴를 정하고 맛을 보는 분은 따로 있어요. 별로면 엎으라고도 하세요.' },
+    { who: 'clawd', text: '바로 {OWNER} 님이에요. 뮤지컬을 전공했지만, 게임을 정말 좋아하는 사람이에요.' },
+    { who: 'clawd', text: '저희랑 만난 지 넉 달 만에 로블록스 게임 네 개를 공개했어요. 손님도 4만 번 넘게 들렀죠.', board: { label: '로블록스 게임 4개 누적 방문', note: '12월 13일 기준' } },
     { who: 'clawd', text: '{OWNER} 님이 좋아하는 게임들을 소개해 드릴게요. 노래를 틀면 주방이 조금 바뀔 거예요.' },
   ],
   after: [

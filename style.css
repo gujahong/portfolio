@@ -401,17 +401,18 @@ html, body {
 .start {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: end center;
-  padding-bottom: 10%;
-  box-sizing: border-box;
-  background: rgba(30, 32, 36, 0.72);
+  background: radial-gradient(ellipse 30% 34% at 47% 49%, rgba(30, 32, 36, 0.12) 0%, rgba(28, 30, 34, 0.46) 52%, rgba(24, 26, 30, 0.84) 100%);
   transition: opacity 0.8s ease;
 }
 .start.gone { opacity: 0; pointer-events: none; }
-.start-inner { text-align: center; color: #e8eaed; }
-.start-kicker { font-size: 1.4cqw; letter-spacing: 0.1em; color: #b8bec6; margin-bottom: 2cqw; }
+.start-inner { position: absolute; inset: 0; text-align: center; color: #f4f1ea; }
+.start-inner > * { position: absolute; left: 50%; translate: -50% 0; margin: 0; white-space: nowrap; }
+.start-name { top: 9.5%; font-size: 8.4cqw; line-height: 1.1; font-weight: 900; letter-spacing: 0.06em; text-indent: 0.06em; }
+.start-role { top: 28.5%; font-size: max(2.3cqw, 15px); font-weight: 600; color: #e9e2d4; }
+.start-proof { top: 62%; font-size: max(1.65cqw, 13px); color: #d7d2c7; }
+.start-proof b { font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
 .start-btn {
+  top: 69.5%;
   font: inherit;
   font-size: 2.6cqw;
   font-weight: 800;
@@ -428,7 +429,7 @@ html, body {
 .start-btn:active { transform: scale(0.94); transition-duration: 0.05s; }
 .start-btn:disabled { background: #6b6f76; cursor: progress; transform: none; }
 .start-btn.fail { font-size: 1.7cqw; background: #8a4a3c; cursor: default; }
-.start-note { margin-top: 1.6cqw; font-size: 1.2cqw; color: #9aa0a8; }
+.start-note { top: 84%; font-size: max(1.25cqw, 11.5px); color: #aeb1b5; }
 .gear {
   position: absolute;
   right: 1.1cqw;

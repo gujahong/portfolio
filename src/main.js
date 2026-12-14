@@ -610,7 +610,11 @@ async function aboutScene() {
   clawd.setTools(false);
   codex.moveTo(CODEX_COURSE, r ? 0.6 : 1.0);
   moveCamera(TOUR_VIEW, r ? 0.9 : 1.4);
-  for (const L of ABOUT.lines) await dialog.say(L.who, fill(L.text));
+  for (const L of ABOUT.lines) {
+    const roll = L.board ? showBoard({ ...L.board, count: receiptData().total, unit: RECEIPT.unit, dur: 1.6 }) : null;
+    await dialog.say(L.who, fill(L.text));
+    if (roll) { await roll; counterEl.classList.remove('on'); }
+  }
   await gamesTour();
   moveCamera(VIEWS.SEAT, r ? 0.9 : 1.4);
   for (const L of ABOUT.after) await dialog.say(L.who, fill(L.text));
@@ -910,21 +914,24 @@ function menuView() {
   const target = V(tmpW.x, tmpW.y + 0.04, tmpW.z);
   return frameAt(V(side * 0.7, 1.5, -0.8), target, -0.12, 0.08);
 }
-async function talksScene() {
-  const T = ENDING.talks;
-  if (!T) return;
+function showBoard({ label, count, unit, note, dur = 2.4 }) {
   const num = document.getElementById('counter-num');
-  document.getElementById('counter-label').textContent = fill(T.label);
-  document.getElementById('counter-note').textContent = T.note;
-  const show = (v) => { num.textContent = `${Math.round(v).toLocaleString('ko-KR')}${T.unit}`; };
+  document.getElementById('counter-label').textContent = fill(label);
+  document.getElementById('counter-note').textContent = note;
+  const show = (v) => { num.textContent = `${Math.round(v).toLocaleString('ko-KR')}${unit}`; };
   show(0);
   counterEl.classList.add('on');
   let last = 0;
-  const roll = tween(reduceMotion() ? 0.01 : 2.4, (k) => {
+  return tween(reduceMotion() ? 0.01 : dur, (k) => {
     const e = 1 - Math.pow(1 - k, 3);
-    show(T.count * e);
+    show(count * e);
     if (Math.floor(e * 24) > last) { last = Math.floor(e * 24); sfx.tick(); }
   });
+}
+async function talksScene() {
+  const T = ENDING.talks;
+  if (!T) return;
+  const roll = showBoard(T);
   await dialog.say(T.lines[0].who, fill(T.lines[0].text));
   await roll;
   codex.setFace('^_^');
@@ -1063,6 +1070,7 @@ async function boot() {
     startBtn.classList.add('fail');
     return;
   }
+  document.getElementById('start-total').textContent = receiptData().total.toLocaleString('ko-KR');
   startBtn.disabled = false;
   startBtn.textContent = '▶ 들어가기';
   window.__booted = true;
@@ -1195,8 +1203,7 @@ async function shot(name) {
   for (const el of document.querySelectorAll('#dialog-log .log-name, #dialog-log .log-text, #dialog-log .log-empty')) drawOverlay(g, el, sx, sr);
   if (!startEl.classList.contains('gone')) {
     drawOverlay(g, startEl, sx, sr, '');
-    drawOverlay(g, startEl.querySelector('.start-kicker'), sx, sr);
-    drawOverlay(g, startBtn, sx, sr);
+    for (const el of startEl.querySelectorAll('.start-inner > *')) drawOverlay(g, el, sx, sr);
   }
   const url = c2.toDataURL('image/png');
   try {
