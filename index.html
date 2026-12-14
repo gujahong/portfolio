@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>구자홍 포트폴리오</title>
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="homage.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+  </script>
+</head>
+<body>
+  <div id="stage" class="skin-engine">
+    <canvas id="view"></canvas>
+
+    <div id="hud-engine" class="hud-engine">
+      <span class="hud-title">◆ Untitled Scene</span>
+      <span id="hud-objects">오브젝트 4</span>
+      <span id="hud-lights">조명 1</span>
+      <span id="hud-save" class="hud-dim">저장 안 됨</span>
+    </div>
+
+
+    <div id="counter" class="counter" aria-live="polite">
+      <div id="counter-label" class="counter-label"></div>
+      <div id="counter-num" class="counter-num">0</div>
+      <div id="counter-note" class="counter-note"></div>
+    </div>
+
+    <div id="choices" class="choices"></div>
+
+    <div id="dialog" class="dialog">
+      <div id="dialog-log" class="dialog-log" hidden aria-label="지나간 대사"></div>
+      <button id="dialog-log-btn" class="dialog-log-btn" type="button" aria-expanded="false" title="지나간 대사 보기 (L)">로그</button>
+      <div id="dialog-name" class="dialog-name"></div>
+      <div id="dialog-text" class="dialog-text"></div>
+      <div id="dialog-next" class="dialog-next">▼</div>
+    </div>
+
+    <div id="start" class="start">
+      <div class="start-inner">
+        <div class="start-kicker">구자홍 포트폴리오</div>
+        <button id="start-btn" class="start-btn" type="button" disabled>불러오는 중…</button>
+        <div class="start-note">소리가 나요 · 약 9분</div>
+      </div>
+    </div>
+
+    <button id="gear" class="gear" type="button" aria-label="설정" title="설정">⚙</button>
+    <div id="settings" class="settings" hidden>
+      <div class="set-title">설정</div>
+      <div class="set-row">
+        <span class="set-name">글자 크기</span>
+        <button type="button" data-set="text" data-val="normal">보통</button>
+        <button type="button" data-set="text" data-val="large">크게</button>
+      </div>
+      <div class="set-row">
+        <span class="set-name">배경 음악</span>
+        <button type="button" data-set="music" data-val="off">끔</button>
+        <button type="button" data-set="music" data-val="on">켬</button>
+      </div>
+      <div class="set-row">
+        <span class="set-name">움직임 줄이기</span>
+        <button type="button" data-set="motion" data-val="off">끔</button>
+        <button type="button" data-set="motion" data-val="on">켬</button>
+      </div>
+      <div class="set-note">움직임 줄이기: 화면이 둥실거리지 않고, 가구가 출렁임 없이 빨리 내려앉고, 챗GPT가 짧게 날아요. 접시가 열릴 때 화면이 흔들리거나 밀리지 않아요.</div>
+    </div>
+  </div>
+  <div id="rotate" class="rotate" aria-hidden="true">
+    <div class="rotate-icon">⟳</div>
+    <div>휴대폰을 가로로 돌리거나 PC에서 봐 주세요.</div>
+  </div>
+  <script>
+    window.__bootFail = function () {
+      var b = document.getElementById('start-btn');
+      if (b && !window.__booted) { b.textContent = '불러오지 못했어요. 새로 고침해 주세요.'; b.classList.add('fail'); }
+    };
+  </script>
+  <script type="module" src="src/main.js" onerror="window.__bootFail && window.__bootFail()"></script>
+</body>
+</html>
