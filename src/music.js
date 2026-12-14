@@ -1,5 +1,5 @@
 export const MUSIC = {
-  level: 0.15,
+  level: 0.5,
   fadeIn: 3.0, fadeOut: 1.2,
 };
 const embedded = (p) => (window.__EMBED && window.__EMBED[p]) || p;
@@ -14,7 +14,7 @@ export function createMusic({ sfx, on = true }) {
     if (!bus) {
       bus = sfx.ctx.createGain();
       bus.gain.value = enabled && !document.hidden ? 1 : 0;
-      bus.connect(sfx.ctx.destination);
+      bus.connect(sfx.out || sfx.ctx.destination);
       document.addEventListener('visibilitychange', busLevel);
     }
     return true;

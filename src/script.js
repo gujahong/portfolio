@@ -45,7 +45,7 @@ export const ABOUT = {
     secret: '어떤 노래일까요?',
     secretSub: '재생을 누르면 알려 드려요',
     again: '안 들리면 ▶ 한 번 더!',
-    fallback: '▶ 시작하기',
+    play: '▶ 재생',
     quiet: '노래 없이 보기',
     skip: '소개 건너뛰기',
   },
@@ -101,7 +101,7 @@ export const GAMES = [
     key: 'parade',
     title: '트릭컬 리바이브',
     lead: { who: 'clawd', text: '마지막 게임이에요. 이건… 말로는 설명이 안 돼요.' },
-    music: { file: 'assets/music/parade_main.mp3', embed: 'https://embed.music.apple.com/us/album/mochotto-trickcal-single/6814402509?i=6814402512', loop: 'assets/music/loop_parade.ogg' },
+    music: { file: 'assets/music/parade_main.mp3', youtube: 'LDneCWb93Xw', loop: 'assets/music/loop_parade.ogg' },
     lines: [
       { who: 'clawd', text: '잠깐, 잠깐만요! 주방이 왜 이래요!', cue: 'wave', wait: true },
       { who: 'codex', text: '제가 그린 음식 요정들이 다 튀어나왔어요!', cue: 'wave2' },

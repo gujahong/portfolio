@@ -1364,14 +1364,14 @@ const FONT = '"Noto Sans KR","Malgun Gothic",sans-serif', DISP = '"Do Hyeon","Ma
 
 /* 소리: 사용자가 누른 뒤에만 켜진다 */
 let AC = null;
-function audio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { AC = null; } }
+function audio() { try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); const c = AC.createDynamicsCompressor(); c.threshold.value = -8; c.knee.value = 6; c.ratio.value = 20; c.attack.value = .002; c.release.value = .12; AC.o = AC.createGain(); AC.o.gain.value = 1.3; AC.o.connect(c).connect(AC.destination); } if (AC.state === "suspended") AC.resume(); } catch (e) { AC = null; } }
 function tone(f, d, type, vol, slide) {
   if (!AC || AC.state !== "running") return;
   const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
   o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t + d);
   g.gain.setValueAtTime(vol || .15, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
-  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+  o.connect(g).connect(AC.o); o.start(t); o.stop(t + d + .02);
 }
 function noise(d, vol, hp) {
   if (!AC || AC.state !== "running") return;
@@ -1379,7 +1379,7 @@ function noise(d, vol, hp) {
   for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
   const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
   s.buffer = b; f.type = "highpass"; f.frequency.value = hp; g.gain.value = vol;
-  s.connect(f).connect(g).connect(AC.destination); s.start();
+  s.connect(f).connect(g).connect(AC.o); s.start();
 }
 
 function rr(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }

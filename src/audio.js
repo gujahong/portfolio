@@ -1,8 +1,11 @@
 const SAMPLES = ['beep', 'boing', 'bonk', 'bounce', 'crash', 'fire', 'fireplace', 'glass', 'mug', 'servo', 'slash', 'splat', 'squeak', 'whistle'];
+export const MIX = { made: 2.7, file: 0.85, limit: { threshold: -8, knee: 6, ratio: 20, attack: 0.002, release: 0.12 } };
 export class Sfx {
   constructor() {
     this.ctx = null;
+    this.out = null;
     this.master = null;
+    this.files = null;
     this.noise = null;
     this.buffers = {};
   }
@@ -12,9 +15,18 @@ export class Sfx {
     if (!AC) return;
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     this.ctx = new AC();
+    this._wire();
+  }
+  _wire() {
+    this.out = this.ctx.createDynamicsCompressor();
+    for (const [k, v] of Object.entries(MIX.limit)) this.out[k].value = v;
+    this.out.connect(this.ctx.destination);
     this.master = this.ctx.createGain();
-    this.master.gain.value = 0.8;
-    this.master.connect(this.ctx.destination);
+    this.master.gain.value = MIX.made;
+    this.master.connect(this.out);
+    this.files = this.ctx.createGain();
+    this.files.gain.value = MIX.file;
+    this.files.connect(this.out);
     const len = this.ctx.sampleRate * 1.5;
     this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
     const d = this.noise.getChannelData(0);
@@ -295,10 +307,10 @@ export class Sfx {
       o.stop(t + rel * rk + 0.05);
     });
   }
-  _out(pan) {
+  _out(pan, to = this.master) {
     const p = this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null;
-    if (p) { p.pan.value = pan; p.connect(this.master); }
-    return p || this.master;
+    if (p) { p.pan.value = pan; p.connect(to); }
+    return p || to;
   }
   porcelain(pan = 0) {
     if (!this.ctx) return;
@@ -437,7 +449,7 @@ export class Sfx {
     const g = this.ctx.createGain();
     g.gain.setValueAtTime(fade ? 0.0001 : vol, t);
     if (fade) g.gain.linearRampToValueAtTime(vol, t + fade);
-    src.connect(g).connect(this._out(Math.max(-1, Math.min(1, pan))));
+    src.connect(g).connect(this._out(Math.max(-1, Math.min(1, pan)), this.files));
     src.start(t);
     return {
       stop: (sec = 0.2) => {

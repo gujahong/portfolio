@@ -180,7 +180,8 @@
 .pl-secret span { display: block; margin-top: calc(3px * var(--ps)); font-size: calc(13px * var(--ps)); color: #8a7358; }
 .pl.tucked .pl-secret { opacity: 0; pointer-events: none; }
 .reduce-motion .pl-secret { transition: none; }
-.pl-own { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 30% 20%, #ff9a6a, #c8553d 70%); color: #fffaf3; font: inherit; font-size: 2.6cqw; font-weight: 900; border: 0; cursor: pointer; transition: scale 0.14s cubic-bezier(0.2, 0.8, 0.3, 1.4), filter 0.14s; }
+.pl-own small { font-size: 1.5cqw; font-weight: 700; opacity: 0.92; }
+.pl-own { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5cqw; background: radial-gradient(circle at 30% 20%, #ff9a6a, #c8553d 70%); color: #fffaf3; font: inherit; font-size: 2.6cqw; font-weight: 900; border: 0; cursor: pointer; transition: scale 0.14s cubic-bezier(0.2, 0.8, 0.3, 1.4), filter 0.14s; }
 .pl-own:hover { scale: 1.03; filter: brightness(1.07); }
 .pl-own:active { scale: 0.96; }
 .pl-foot { position: relative; display: flex; justify-content: flex-end; padding-top: 0.2cqw; gap: 0.8cqw; margin-top: 0.9cqw; }

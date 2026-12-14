@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>노래</title>
+<style>html, body { margin: 0; height: 100%; background: #000; overflow: hidden; } iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }</style>
+<body>
+<script>
+  const YT = 'https://www.youtube-nocookie.com';
+  const id = (/^#([\w-]{11})$/.exec(location.hash) || [])[1];
+  if (id && parent !== window) {
+    const f = document.createElement('iframe');
+    f.allow = 'autoplay *; encrypted-media *';
+    f.src = `${YT}/embed/${id}?enablejsapi=1&playsinline=1&rel=0&controls=1&origin=${encodeURIComponent(location.origin)}`;
+    addEventListener('message', (e) => {
+      if (e.source === parent) f.contentWindow.postMessage(e.data, YT);
+      else if (e.source === f.contentWindow) parent.postMessage(e.data, '*');
+    });
+    document.body.appendChild(f);
+  }
+</script>
+</body>
+</html>

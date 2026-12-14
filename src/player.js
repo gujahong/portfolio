@@ -1,5 +1,9 @@
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const YT = 'https://www.youtube-nocookie.com';
+const WEB = /^http/.test(location.protocol);
+const RELAY = 'https://gujahong.github.io';
+const YT_FROM = WEB ? YT : RELAY;
+const ytUrl = (id) => (WEB ? `${YT}/embed/${id}?enablejsapi=1&playsinline=1&rel=0&controls=1&origin=${encodeURIComponent(location.origin)}` : `${RELAY}/portfolio/song.html#${id}`);
 const READY_MS = [2200, 6000];
 const AGAIN_MS = 8000;
 export function createPlayer(stage, { sfx, music, dialog, text, reduceMotion = () => false }) {
@@ -47,7 +51,7 @@ export function createPlayer(stage, { sfx, music, dialog, text, reduceMotion = (
     const p = { G, el, frame: el.querySelector('.pl-frame'), kind: null, iframe: null, arrived: false, loaded: false, playing: false, done: null, stop: [] };
     p.ready = (async () => {
       if (await hasFile(M.file)) { setKind(p, 'file'); return; }
-      if (M.youtube && /^http/.test(location.protocol) && (await reach(`${YT}/embed/${M.youtube}`))) { setKind(p, 'youtube'); return; }
+      if (M.youtube && (await reach(`${YT}/embed/${M.youtube}`))) { setKind(p, 'youtube'); return; }
       if (M.embed) { setKind(p, 'embed'); if (!(await reach(M.embed)) && p.kind === 'embed') setKind(p, 'loop'); return; }
       setKind(p, 'loop');
     })();
@@ -73,7 +77,7 @@ export function createPlayer(stage, { sfx, music, dialog, text, reduceMotion = (
         if (kind === 'youtube') { open(p); ytSend(p, { event: 'listening', id: 1, channel: 'widget' }); return; }
         setTimeout(() => { if (p.iframe === f) open(p); }, Math.min(READY_MS[1], Math.max(READY_MS[0], (performance.now() - t0) * 0.9)));
       });
-      f.src = kind === 'embed' ? p.G.music.embed : `${YT}/embed/${p.G.music.youtube}?enablejsapi=1&playsinline=1&rel=0&controls=1&origin=${encodeURIComponent(location.origin)}`;
+      f.src = kind === 'embed' ? p.G.music.embed : ytUrl(p.G.music.youtube);
       p.frame.appendChild(f);
       p.iframe = f;
     } else open(p);
@@ -81,16 +85,16 @@ export function createPlayer(stage, { sfx, music, dialog, text, reduceMotion = (
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'pl-own';
-      b.textContent = text.fallback.replace(/▶(?!︎)/g, '▶︎');
+      b.innerHTML = `<small>${text.secret}</small>${text.play}`.replace(/▶(?!︎)/g, '▶︎');
       b.addEventListener('click', () => press(p));
       p.frame.appendChild(b);
     }
     if (now === p && p.done) arm(p);
   }
   function open(p) { p.loaded = true; p.el.classList.add('loaded'); if (p.hint) p.hint.hidden = false; }
-  function ytSend(p, o) { try { p.iframe.contentWindow.postMessage(JSON.stringify(o), YT); } catch (e) {   } }
+  function ytSend(p, o) { try { p.iframe.contentWindow.postMessage(JSON.stringify(o), YT_FROM); } catch (e) {   } }
   window.addEventListener('message', (e) => {
-    if (e.origin !== YT || !now || !now.iframe || e.source !== now.iframe.contentWindow) return;
+    if (e.origin !== YT_FROM || !now || !now.iframe || e.source !== now.iframe.contentWindow) return;
     let d = null;
     try { d = JSON.parse(e.data); } catch (err) { return; }
     const st = d && d.info && (typeof d.info === 'object' ? d.info.playerState : d.event === 'onStateChange' ? d.info : undefined);
@@ -112,7 +116,7 @@ export function createPlayer(stage, { sfx, music, dialog, text, reduceMotion = (
   }
   function own(p) {
     p.own = true;
-    music.play(p.kind === 'file' ? p.G.music.file : p.G.music.loop, { level: 0.34, fade: 0.15, loop: true });
+    music.play(p.kind === 'file' ? p.G.music.file : p.G.music.loop, { level: p.kind === 'file' ? 0.35 : 0.6, fade: 0.15, loop: true });
     p.el.classList.add('silent');
   }
   function arm(p) {
