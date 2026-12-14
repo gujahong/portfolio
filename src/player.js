@@ -97,8 +97,7 @@ export function createPlayer(stage, { sfx, music, dialog, text, reduceMotion = (
     if (e.origin !== YT_FROM || !now || !now.iframe || e.source !== now.iframe.contentWindow) return;
     let d = null;
     try { d = JSON.parse(e.data); } catch (err) { return; }
-    const st = d && d.info && (typeof d.info === 'object' ? d.info.playerState : d.event === 'onStateChange' ? d.info : undefined);
-    if (st === 1) now.playing = true;
+    if (d && d.info && typeof d.info === 'object' && d.info.currentTime > 0.2) now.playing = true;
   });
   async function press(p) {
     if (!p.done || p.pressed) return;
