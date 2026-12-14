@@ -227,7 +227,7 @@ function grabFrame() {
   c2.getContext('2d').drawImage(canvas, 0, 0, 1280, 720);
   return c2;
 }
-homage = createHomage(stage, { sfx, dialog, fill, reduceMotion, grabFrame, pauseRendering: (on) => pauseRendering(on) });
+homage = createHomage(stage, { sfx, dialog, fill, reduceMotion, grabFrame, pauseRendering: (on) => pauseRendering(on), three: () => ({ renderer, assets, envTex, resize }) });
 const player = createPlayer(stage, { sfx, music, dialog, text: ABOUT.player });
 const lab = createLab(stage, { sfx });
 let revealFx = null;
@@ -573,19 +573,22 @@ async function gamesTour(list = GAMES) {
     skipped = true;
     sfx.tick();
     tourSkip.hidden = true;
+    homage.hurry();
     hurry = setInterval(() => dialog.advance(), 40);
   };
   for (let i = 0; i < list.length && !skipped; i++) {
     const G = list[i];
     player.prepare(G);
+    homage.prepare(G);
     dialog.line(G.lead.who, fill(G.lead.text));
     if ((await player.ask(G)) === 'skip') break;
+    tourSkip.hidden = false;
     await homage.enter(G);
-    tourSkip.hidden = skipped;
     player.prepare(list[i + 1]);
+    homage.prepare(list[i + 1]);
     for (const L of G.lines) {
       if (skipped) break;
-      homage.speak(L.who);
+      homage.speak(L.who, L);
       const act = homage.cue(L.cue, L);
       if (L.wait && act) { dialog.hide(); await act; if (skipped) break; }
       await dialog.say(L.who, fill(L.text));
@@ -597,6 +600,7 @@ async function gamesTour(list = GAMES) {
     music.play(JAZZ).then(() => music.duck(1, 1.2));
   }
   clearInterval(hurry);
+  homage.drop();
   player.clear();
   music.play(JAZZ).then(() => music.duck(1, 1.2));
 }

@@ -34,6 +34,7 @@ export function createSettings(stage) {
     e.stopPropagation();
     panel.hidden = !panel.hidden;
     gear.classList.toggle('open', !panel.hidden);
+    if (e.detail > 0) gear.blur();
   });
   panel.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -43,6 +44,7 @@ export function createSettings(stage) {
     if (b.dataset.set === 'music') { state.music = b.dataset.val === 'on'; write(KEY_MUSIC, state.music ? 'on' : 'off'); for (const f of musicFns) f(state.music); }
     if (b.dataset.set === 'motion') { state.reduceMotion = b.dataset.val === 'on'; write(KEY_MOTION, state.reduceMotion ? 'on' : 'off'); }
     apply();
+    if (e.detail > 0) b.blur();
   });
   window.addEventListener('pointerdown', (e) => {
     if (panel.hidden) return;

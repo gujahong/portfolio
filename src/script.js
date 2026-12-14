@@ -57,7 +57,7 @@ export const GAMES = [
     lines: [
       { who: 'clawd', text: '조리 로봇 1호, 출동 준비 끝! 접시부터 나를게요.' },
       { who: 'codex', text: '소스 대포 장전 완료. 색칠할 곳만 찍어 주세요.', cue: 'paint' },
-      { who: 'none', text: '소금이 부족합니다.', cue: 'short' },
+      { who: 'none', text: '소금이 부족합니다. 소금을 더 채취하십시오.', cue: 'short' },
     ],
   },
   {
@@ -78,8 +78,8 @@ export const GAMES = [
     music: { embed: 'https://embed.music.apple.com/us/album/megalovania/6813342945?i=6813343186', loop: 'assets/music/loop_bones.ogg' },
     lines: [
       { who: 'bones', text: '* 불이 꺼졌어요. 뼈만 남은 셰프가 나타났어요!' },
-      { who: 'bones', text: '* 배고픈 손님은 그냥 못 보내 드려요.', cue: 'flame' },
-      { who: 'bones', text: '* 디저트까지 다 드셔야 문이 열려요.', cue: 'bones' },
+      { who: 'bones', text: '배고픈 손님은 그냥 못 보내 드려요.', cue: 'flame' },
+      { who: 'bones', text: '디저트까지 다 드셔야 문이 열려요.', cue: 'bones' },
     ],
   },
   {
@@ -88,10 +88,12 @@ export const GAMES = [
     lead: { who: 'clawd', text: '그다음은 전설 등급까지 올라갔던 게임이에요.' },
     music: { embed: 'https://embed.music.apple.com/us/album/pull-up-a-chair-main-title/1810458724?i=1810458739', loop: 'assets/music/loop_tavern.ogg' },
     lines: [
-      { who: 'clawd', text: '어서 오세요! 난로 옆 자리, 따뜻하게 데워 뒀어요.' },
-      { who: 'codex', text: '자, 오늘의 전설 카드 한 장 나갑니다!', cue: 'card' },
+      { who: 'codex', text: '제 턴은 끝! 클로드, 막을 카드 있어요?', cue: 'rival', wait: true },
+      { who: 'clawd', text: '있죠. 마나 열\u00a0개, 전부 쓸게요!', cue: 'fire', wait: true },
+      { who: 'clawd', text: '전설 카드, {OWNER} 님 등장!', cue: 'card', wait: true },
+      { who: 'codex', text: '…어? 저도 이쪽 편이네요?', cue: 'call', wait: true },
     ],
-    card: { cost: '10', name: '{OWNER}', text: '등장: 클로드와 챗GPT를 부른다.', left: '184', leftLabel: '게임', right: '4,300', rightLabel: '시간' },
+    card: { tips: [['전투의 함성', '하수인을 낼 때 발동하는 능력입니다.'], ['184 / 4300', '스팀에서 해 본 게임 184개, 게임한 시간 약 4,300시간입니다.']] },
   },
   {
     key: 'parade',
@@ -99,7 +101,7 @@ export const GAMES = [
     lead: { who: 'clawd', text: '마지막 게임이에요. 이건… 말로는 설명이 안 돼요.' },
     music: { file: 'assets/music/parade_main.mp3', embed: 'https://embed.music.apple.com/us/album/mochotto-trickcal-single/6814402509?i=6814402512', loop: 'assets/music/loop_parade.ogg' },
     lines: [
-      { who: 'clawd', text: '잠깐, 잠깐만요! 주방이 왜 이래요!', cue: 'wave' },
+      { who: 'clawd', text: '잠깐, 잠깐만요! 주방이 왜 이래요!', cue: 'wave', wait: true },
       { who: 'codex', text: '제가 그린 음식 요정들이 다 튀어나왔어요!', cue: 'wave2' },
       { who: 'clawd', text: '…이런 정신없는 맛까지, 다 좋아하는 분이에요.', cue: 'flat' },
     ],

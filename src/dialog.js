@@ -44,6 +44,11 @@ export class Dialog {
       if (this.settingsEl && !this.settingsEl.hidden) return;
       this.advance();
     });
+    window.addEventListener('pointerdown', (e) => {
+      if (stage.contains(e.target) || (e.target.closest && e.target.closest('button, a, #start'))) return;
+      if (this.settingsEl && !this.settingsEl.hidden) return;
+      this.advance();
+    });
     window.addEventListener('keydown', (e) => {
       if (e.code === 'KeyL' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
         if (this.box.classList.contains('on')) this.toggleLog();
@@ -52,7 +57,7 @@ export class Dialog {
       if (e.code === 'Escape' && this.logOpen) { this.toggleLog(false); return; }
       if (e.code === 'Space' || e.code === 'Enter') {
         const ae = document.activeElement;
-        if (ae && ae === this.logBtn) return;
+        if (ae && (ae === this.logBtn || (ae.closest && ae.closest('.tour-skip, #gear, #settings')))) return;
         if (e.code === 'Enter' && ae && ae.closest && ae.closest('#card, #dish-video') && (ae.tagName === 'A' || ae.tagName === 'BUTTON')) return;
         if (ae && ae.tagName === 'BUTTON' && !this.waiter && !this.typing) return;
         e.preventDefault();
