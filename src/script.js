@@ -39,6 +39,7 @@ export const ABOUT = {
   ],
   player: {
     hint: '▶ 재생을 누르면 시작해요',
+    secretGame: '무슨 게임일까요?',
     secret: '어떤 노래일까요?',
     secretSub: '재생을 누르면 알려 드려요',
     again: '안 들리면 ▶ 한 번 더!',
@@ -51,7 +52,7 @@ export const GAMES = [
   {
     key: 'command',
     title: '스타크래프트',
-    lead: { who: 'clawd', text: '첫 번째는 스타크래프트. 어릴 때 이 게임으로 시작했어요.' },
+    lead: { who: 'clawd', text: '첫 번째 게임이에요. 어릴 때 이 게임으로 시작했어요.' },
     music: { embed: 'https://embed.music.apple.com/us/album/terran-one/1815478155?i=1815478457', loop: 'assets/music/loop_command.ogg' },
     lines: [
       { who: 'clawd', text: '조리 로봇 1호, 출동 준비 끝! 접시부터 나를게요.' },
@@ -62,7 +63,7 @@ export const GAMES = [
   {
     key: 'slash',
     title: '페르소나',
-    lead: { who: 'clawd', text: '다음은 페르소나. 빈틈을 찾아내는 순간이 정말 짜릿하죠.' },
+    lead: { who: 'clawd', text: '다음 게임이에요. 빈틈을 찾아내는 순간이 정말 짜릿하죠.' },
     music: { embed: 'https://embed.music.apple.com/us/album/last-surprise/1226945984?i=1226946007', loop: 'assets/music/loop_slash.ogg' },
     lines: [
       { who: 'clawd', text: '빈틈 발견! 손님, 지금 배고프시죠?' },
@@ -73,7 +74,7 @@ export const GAMES = [
   {
     key: 'bones',
     title: '언더테일',
-    lead: { who: 'clawd', text: '이번엔 언더테일. 잠깐 불 좀 끌게요.' },
+    lead: { who: 'clawd', text: '이번 게임은요… 잠깐 불 좀 끌게요.' },
     music: { embed: 'https://embed.music.apple.com/us/album/megalovania/6813342945?i=6813343186', loop: 'assets/music/loop_bones.ogg' },
     lines: [
       { who: 'bones', text: '* 불이 꺼졌어요. 뼈만 남은 셰프가 나타났어요!' },
@@ -84,7 +85,7 @@ export const GAMES = [
   {
     key: 'tavern',
     title: '하스스톤',
-    lead: { who: 'clawd', text: '그다음은 하스스톤. 전설 등급까지 올라갔던 게임이에요.' },
+    lead: { who: 'clawd', text: '그다음은 전설 등급까지 올라갔던 게임이에요.' },
     music: { embed: 'https://embed.music.apple.com/us/album/pull-up-a-chair-main-title/1810458724?i=1810458739', loop: 'assets/music/loop_tavern.ogg' },
     lines: [
       { who: 'clawd', text: '어서 오세요! 난로 옆 자리, 따뜻하게 데워 뒀어요.' },
@@ -95,7 +96,7 @@ export const GAMES = [
   {
     key: 'parade',
     title: '트릭컬 리바이브',
-    lead: { who: 'clawd', text: '마지막은 트릭컬 리바이브. 이건… 말로는 설명이 안 돼요.' },
+    lead: { who: 'clawd', text: '마지막 게임이에요. 이건… 말로는 설명이 안 돼요.' },
     music: { file: 'assets/music/parade_main.mp3', embed: 'https://embed.music.apple.com/us/album/mochotto-trickcal-single/6814402509?i=6814402512', loop: 'assets/music/loop_parade.ogg' },
     lines: [
       { who: 'clawd', text: '잠깐, 잠깐만요! 주방이 왜 이래요!', cue: 'wave' },

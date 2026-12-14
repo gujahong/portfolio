@@ -294,13 +294,17 @@
 @keyframes plNudge { 25% { translate: -0.8cqw 0; } 50% { translate: 0.8cqw 0; } 75% { translate: -0.4cqw 0; } }
 .pl.tucked { left: 1.4%; top: 2.4%; scale: 0.56; }
 .pl.tucked .pl-foot, .pl.tucked .pl-point { display: none; }
-.pl.tucked .pl-head { display: none; }
+.pl.tucked .pl-head { font-size: 2.9cqw; margin: 0 0 1cqw; white-space: nowrap; }
+.pl.tucked .pl-head span { animation: plName 0.5s 0.4s cubic-bezier(0.2, 0.8, 0.3, 1.5) backwards; }
+@keyframes plName { from { scale: 0; } }
+.reduce-motion .pl.tucked .pl-head span { animation: none; }
 .pl-again { position: absolute; left: 0; top: 100%; margin-top: 1.5cqw; width: max-content; padding: 0.7cqw 1.9cqw; border-radius: 99px; font-size: 2.3cqw; font-weight: 900; color: #3a2210; background: #ffd23f; box-shadow: 0 0.4cqw 1.2cqw rgba(0, 0, 0, 0.35); pointer-events: none; animation: plAgain 0.3s 1.4s backwards; transition: opacity 0.3s; }
 .pl-again.off { opacity: 0; }
 @keyframes plAgain { from { opacity: 0; transform: translateY(-1cqw); } }
-.pl.tucked.silent { opacity: 0; visibility: hidden; }
+.pl.tucked.silent { pointer-events: none; }
+.pl.tucked.silent .pl-frame, .pl.tucked.silent .pl-again { display: none; }
 .pl.tucked.kind-youtube { scale: 0.72; }
-.skin-slash .pl.tucked { left: 78.6%; top: 81.5%; }
+.skin-slash .pl.tucked { left: 78.6%; top: 76.8%; }
 .skin-slash .pl-again { left: auto; right: 0; top: auto; bottom: 100%; margin: 0 0 1.5cqw; border-radius: 0; background: #fff; color: #0b0a0a; transform: rotate(-2deg); box-shadow: 0.5cqw 0.5cqw 0 #0b0a0a; }
 .skin-bones .pl.tucked { opacity: 0.82; }
 .reduce-motion .pl, .reduce-motion .pl-point { transition: none; animation: none; }
