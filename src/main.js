@@ -592,6 +592,10 @@ async function gamesTour(list = GAMES) {
       const act = homage.cue(L.cue, L);
       if (L.wait && act) { dialog.hide(); await act; if (skipped) break; }
       await dialog.say(L.who, fill(L.text));
+      if (L.play && !skipped) {
+        const end = L.play[await homage.play(L)];
+        if (end && !skipped) { homage.speak(end.who, end); await dialog.say(end.who, fill(end.text)); }
+      }
     }
     clearInterval(hurry);
     tourSkip.hidden = true;
@@ -1318,6 +1322,16 @@ const dev = {
   course(key = null) { return course(key); },
   dish(key = 'trampoline') { const D = dishByKey(key); return D ? presentDish(D) : null; },
   tour(...keys) { sfx.loadSamples(); if (keys.length) { clawd.setTools(false); codex.moveTo(CODEX_COURSE, 0.5); moveCamera(TOUR_VIEW, 0.5); } return keys.length ? gamesTour(GAMES.filter((g) => keys.includes(g.key))) : aboutScene(); },
+  async play(key) {
+    const G = GAMES.find((g) => g.key === key);
+    this.played = null;
+    sfx.loadSamples(); homage.prepare(G); await homage.enter(G);
+    for (const L of G.lines) {
+      homage.speak(L.who, L); await homage.cue(L.cue, L);
+      if (L.play) { this.played = await homage.play(L); break; }
+    }
+    return this.played;
+  },
   get homage() { return homage; },
   get player() { return player; },
   get lab() { return lab; },

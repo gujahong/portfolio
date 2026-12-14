@@ -305,15 +305,33 @@ const EMOTES = {
 function tavernScene(c, G) {
   const { stage, root, sfx } = c;
   const tips = make('div', 'tv-tips', root, G.card.tips.map(([h, t]) => `<div><b>${h}</b>${t}</div>`).join(''));
+  const goal = make('div', 'tv-goal', root), point = make('div', 'tv-point', root, '<svg viewBox="0 0 100 120"><defs><linearGradient id="tvGold" x1="0" x2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset=".5" stop-color="#ffc62e"/><stop offset="1" stop-color="#e08a0c"/></linearGradient></defs><path d="M50 5 95 56H69v58H31V56H5z" fill="#5a2c04" stroke="#3a1a02" stroke-width="9" stroke-linejoin="round"/><path d="M50 6 93 55H68v57H32V55H7z" fill="url(#tvGold)" stroke="#fff3b0" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 18 78 49H61v56H50z" fill="#fff" opacity=".28"/></svg>');
   const veil = make('div', 'tv-veil', root);
   let duel = null, fire = null, last = null, flat = null, speaker = '', spot = { clawd: 'near', codex: 'far' }, emoN = 0, over = false, stopWait = null;
   const skipped = new Promise((r) => { stopWait = r; });
   const seat = () => { stage.dataset.seat = spot[speaker] || 'near'; };
-  function emote(side) {
+  function emote(side, text = EMOTES[side][emoN++ % EMOTES[side].length]) {
     const old = root.querySelector(`.tv-emote.${side}`);
     if (old) old.remove();
-    const e = make('div', `tv-emote ${side}`, root, EMOTES[side][emoN++ % EMOTES[side].length]);
+    const e = make('div', `tv-emote ${side}`, root, text);
     setTimeout(() => e.remove(), 2200);
+  }
+  let turn = null, told = '';
+  function voice(text, [x, y]) {
+    const e = make('div', 'tv-emote kin', root, text);
+    e.style.left = `${clamp(x + 1.5, 4, 74).toFixed(1)}%`; e.style.top = `${(y - 17).toFixed(1)}%`;
+    setTimeout(() => e.remove(), 2200);
+  }
+  const GOALS = { gold: '전설 카드를 전장으로 끌어 올리세요!', end: '턴 종료를 누르면 마나가 다시 차요!' };
+  function showGuide() {
+    const g = duel.guide, k = turn ? `${g.kind}${g.arrow ? '+' : ''}${g.busy ? '-' : ''}` : '';
+    if (g.kind === 'gold' && g.arrow) point.style.left = `${(g.x + 6).toFixed(1)}%`; else if (point.style.left && g.kind === 'end') point.style.left = '';
+    const tip = turn && g.tip > 0;
+    if (tips.classList.contains('on') !== tip && turn) { tips.classList.toggle('on', tip); if (tip) tips.style.left = `${g.tip.toFixed(1)}%`; }
+    if (k === told) return;
+    told = k;
+    if (g.kind && turn) { goal.textContent = GOALS[g.kind]; goal.dataset.kind = point.dataset.kind = g.kind; }
+    goal.classList.toggle('on', !!(turn && g.kind && !g.busy)); point.classList.toggle('on', !!(turn && g.kind && g.arrow));
   }
   function flatCard() {
     if (flat) return;
@@ -352,8 +370,18 @@ function tavernScene(c, G) {
       if (name === 'rival') return run('rivalTurn').then(seat);
       if (name === 'fire') return run('ignite').then(() => { spot.clawd = 'left'; seat(); if (duel) tips.classList.add('on'); });
       if (name === 'card') { tips.classList.remove('on'); spot.clawd = 'near'; return run('summon').then(seat); }
-      if (name === 'call') return run('call').then(() => { spot = { clawd: 'near', codex: 'ally' }; seat(); });
+      if (name === 'call') return run('call').then(() => { const x = duel ? duel.ally() : 57; spot = { clawd: 'near', codex: x > 61 ? 'ally2' : 'ally' }; stage.style.setProperty('--ally', `${x.toFixed(1)}%`); seat(); });
       return undefined;
+    },
+    async play(L, stop) {
+      if (!duel) return 'skip';
+      tips.classList.remove('on');
+      const t = turn = duel.turn(stage, { say: (text) => emote('me', text), emote, voice });
+      stop.then(t.stop);
+      const how = await t.done;
+      turn = null; tips.classList.remove('on'); tips.style.left = '';
+      if (duel) showGuide();
+      return how;
     },
     speak(who, L) { speaker = who; last = null; if (!(L && L.wait)) seat(); },
     onChar(who) { if (duel) duel.talk(who); },
@@ -373,14 +401,17 @@ function tavernScene(c, G) {
     update(t, dt) {
       if (!duel) return;
       try { duel.frame(dt, c.mouse); } catch (e) { broken(e); return; }
-      root.style.cursor = duel.hot ? 'pointer' : '';
+      root.style.cursor = turn ? duel.hand : duel.hot ? 'pointer' : '';
+      if (turn) showGuide();
     },
     async leave() {
       if (fire) fire.stop(0.4);
+      if (turn) turn.stop();
       const d = duel;
       duel = null;
       tips.classList.remove('on');
       delete stage.dataset.seat;
+      stage.style.removeProperty('--ally');
       stage.classList.remove('duel-flat');
       root.style.cursor = '';
       if (d) {
@@ -415,7 +446,12 @@ export function createHomage(stage, opts) {
     return duelP;
   }
   function dropDuel() { const p = duelP; duelP = null; if (p) p.then((d) => { if (d) d.dispose(); }); }
-  let cur = null, raf = 0, last = 0, imagesP = null, backSkin = 'restaurant';
+  let cur = null, raf = 0, last = 0, imagesP = null, backSkin = 'restaurant', halt = null;
+  const nextBtn = make('button', 'play-next');
+  nextBtn.type = 'button';
+  nextBtn.hidden = true;
+  nextBtn.onclick = () => { sfx.tick(); if (halt) halt(); };
+  stage.insertBefore(nextBtn, document.getElementById('choices'));
   function loop(now) {
     raf = requestAnimationFrame(loop);
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
@@ -433,7 +469,7 @@ export function createHomage(stage, opts) {
   stage.addEventListener('pointermove', aim);
   for (const n of ['pointerup', 'pointercancel', 'pointerleave']) stage.addEventListener(n, (e) => { if (n === 'pointerleave' || e.pointerType !== 'mouse') c.mouse.off = true; });
   stage.addEventListener('pointerdown', (e) => {
-    if (!cur || !cur.click || e.target.closest('button, a, #player, #settings, #dialog-log')) return;
+    if (!cur || !cur.click || cur.playing || e.target.closest('button, a, #player, #settings, #dialog-log')) return;
     const set = document.getElementById('settings');
     if (set && !set.hidden) return;
     aim(e);
@@ -450,7 +486,7 @@ export function createHomage(stage, opts) {
       return imagesP;
     },
     prepare(G) { if (G && G.key === 'tavern') duelFor(G); },
-    hurry() { if (cur && cur.hurry) cur.hurry(); },
+    hurry() { if (cur && cur.hurry) cur.hurry(); if (halt) halt(); },
     async enter(G) {
       await Promise.race([api.preload(), sleep(5000)]);
       sfx.loadSamples();
@@ -471,6 +507,18 @@ export function createHomage(stage, opts) {
     drop: dropDuel,
     cue(name, L) { return cur && name && cur.cue ? cur.cue(name, L) : undefined; },
     speak(who, L) { if (cur && cur.speak) cur.speak(who, L); },
+    async play(L) {
+      const s = cur;
+      if (!s || !s.play || dialog.auto) return 'skip';
+      dialog.hide();
+      const stop = new Promise((r) => { halt = () => r('skip'); });
+      nextBtn.textContent = '다음으로 \u25b6\ufe0e';
+      nextBtn.hidden = false;
+      s.playing = true;
+      try { return (await Promise.race([s.play(L, stop), stop.then(() => sleep(1600))])) || 'skip'; }
+      catch (e) { console.info('놀이가 멈췄어요:', e); return 'skip'; }
+      finally { halt = null; nextBtn.hidden = true; s.playing = false; }
+    },
     onChar(who) { if (cur && cur.onChar) cur.onChar(who); },
     async leave() {
       if (!cur) return;

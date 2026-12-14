@@ -259,12 +259,10 @@ export function createCodex(assets, opts = {}) {
       ...sk, head: n('head'), armL: n('arm_L'), armR: n('arm_R'), handR: n('hand_R'),
       legs: [n('leg_L'), n('leg_R')], glow: n('hover_glow'),
       face: makeScreen(assets, n('screen'), 256, 168, true),
-      chest: makeScreen(assets, n('chest_screen'), 128, 77, false),
       hat: n('chef_hat'),
     };
     fitHat(k.hat, HAT_FIT.codex);
     if (k.hat) { k.hat.userData.rs = k.hat.scale.clone(); k.hat.visible = false; }
-    k.chest.draw('>_');
     const brush = takeProp(sk.props, 'brush');
     brush.traverse((o) => { if (o.isMesh) o.material = sk.mat; });
     brush.getObjectByName('brush_bristles').material = bristleMat;

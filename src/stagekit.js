@@ -48,3 +48,38 @@ export function cutLetters(parent, text, cls, papers) {
   });
   return box;
 }
+export function takeInput(stage, h) {
+  let id = null;
+  const at = (e) => { const r = stage.getBoundingClientRect(); return { x: clamp((e.clientX - r.left) / r.width), y: clamp((e.clientY - r.top) / r.height), button: e.button, touch: e.pointerType !== 'mouse', shift: e.shiftKey, e }; };
+  const away = (e) => { const s = document.getElementById('settings'); return (s && !s.hidden) || (e.target.closest && e.target.closest('button, a, #player, #settings, #dialog-log')); };
+  const down = (e) => {
+    if (id !== null || away(e)) return;
+    id = e.pointerId;
+    e.preventDefault(); e.stopPropagation();
+    try { stage.setPointerCapture(id); } catch {   }
+    if (h.down) h.down(at(e));
+  };
+  const move = (e) => { if (id !== null && e.pointerId !== id) return; if (h.move) h.move(at(e)); };
+  const up = (e) => { if (e.pointerId !== id) return; id = null; e.stopPropagation(); if (h.up) h.up(at(e), e.type === 'pointercancel'); };
+  const menu = (e) => e.preventDefault();
+  const key = (on) => (e) => {
+    const b = document.activeElement, s = document.getElementById('settings');
+    if (e.ctrlKey || e.metaKey || e.altKey || (s && !s.hidden)) return;
+    if (b && b.tagName === 'BUTTON' && /^(Enter|Space|Tab)$/.test(e.code)) return;
+    if (h.key && h.key(e.code, on, e)) { e.preventDefault(); e.stopImmediatePropagation(); }
+  };
+  const kd = key(true), ku = key(false), lost = () => { if (h.lost) h.lost(); };
+  const touch = stage.style.touchAction;
+  stage.style.touchAction = 'none';
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  stage.addEventListener('pointerdown', down, true); stage.addEventListener('pointermove', move, true);
+  for (const n of ['pointerup', 'pointercancel']) stage.addEventListener(n, up, true);
+  stage.addEventListener('contextmenu', menu); window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true); window.addEventListener('blur', lost);
+  return () => {
+    stage.style.touchAction = touch;
+    if (id !== null) { try { stage.releasePointerCapture(id); } catch {   } id = null; }
+    stage.removeEventListener('pointerdown', down, true); stage.removeEventListener('pointermove', move, true);
+    for (const n of ['pointerup', 'pointercancel']) stage.removeEventListener(n, up, true);
+    stage.removeEventListener('contextmenu', menu); window.removeEventListener('keydown', kd, true); window.removeEventListener('keyup', ku, true); window.removeEventListener('blur', lost);
+  };
+}

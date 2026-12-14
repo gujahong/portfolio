@@ -32,3 +32,20 @@
 .skin-bones .pl.tucked { opacity: 1; }
 .skin-bones .pl.tucked .pl-head { font-family: 'NeoDunggeunmo', monospace; font-weight: 400; }
 .skin-bones .pl.tucked .pl-head span { border-radius: 0; border: 0.36cqw solid #ff7f27; background: #000; color: #ff7f27; }
+.bn-text, .bn-list, .bn-say, .bn-hint { position: absolute; font-weight: 400; font-synthesis: none; -webkit-font-smoothing: none; letter-spacing: 0; color: #fff; pointer-events: none; word-break: keep-all; }
+.bn-text p, .bn-say p, .bn-hint p { margin: 0; white-space: pre-wrap; }
+.bn-text span, .bn-say span { visibility: hidden; }
+.bn-text { left: calc(50% - 268 * var(--n)); top: calc(271 * var(--n)); width: calc(560 * var(--n)); font-size: calc(32 * var(--n)); line-height: 1.2; }
+.bn-text.over { left: 0; right: 0; width: auto; top: calc(196 * var(--n)); text-align: center; }
+.bn-list { inset: 0; font-size: calc(32 * var(--n)); line-height: 1.2; }
+.bn-list span { position: absolute; white-space: pre; }
+.bn-list .warm { color: #ffff00; }
+.bn-say { left: calc(50% + 112 * var(--n)); top: calc(99 * var(--n)); width: calc(164 * var(--n)); color: #000; font-size: calc(16 * var(--n)); line-height: 1.5; }
+.text-large .bn-say { top: calc(101 * var(--n)); width: calc(254 * var(--n)); font-size: calc(24 * var(--n)); line-height: 1.36; }
+.bn-hint { left: calc(50% - 288 * var(--n)); bottom: calc(238 * var(--n)); font-size: calc(16 * var(--n)); line-height: 1.3; color: #a8a8a8; }
+.bn-hint.side { left: auto; bottom: auto; }
+.bn-hint.warm { color: #ffff40; }
+.text-large .bn-hint { font-size: calc(18 * var(--n)); }
+.skin-bones .play-next { z-index: 0; right: max(6%, calc(1.1cqw + 44px)); top: calc(2.6% + 3.3cqw); padding: 0.4cqw 1.2cqw; border-radius: 0; border: calc(2 * var(--n)) solid #b4b4b4; background: #000; color: #fff; font-family: 'NeoDunggeunmo', monospace; font-size: max(1.15cqw, 12px); font-weight: 400; }
+.skin-bones .play-next:hover, .skin-bones .play-next:focus-visible { border-color: #ffff40; color: #ffff40; background: #000; }
+@media (pointer: coarse) and (max-height: 500px) { .skin-bones .play-next { right: 174px; top: 2.6%; padding: 5px 11px; } .skin-bones .play-next::before { content: ''; position: absolute; inset: -7px; } }

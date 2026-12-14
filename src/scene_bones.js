@@ -1,4 +1,4 @@
-import { sleep, clamp, lerp, easeOut, rnd, canvas } from './stagekit.js';
+import { sleep, clamp, lerp, easeOut, rnd, canvas, make, takeInput } from './stagekit.js';
 export const images = [];
 const W = 854, H = 480, OX = 107;
 const MENU = [32, 250, 608, 390], SMALL = [241, 226, 406, 391], WIDE = [133, 250, 507, 390];
@@ -94,6 +94,7 @@ export function bonesScene(c) {
   let face = 'open', pose = null, winkT = 3, dodge = 0, beat = 0, idle = 0;
   const user = { x: 0.5, y: 0.4, t: -9, hold: null }, stab = { x: 0, u: -1, wait: 0 };
   let show = null, st = 0;
+  let pl = null, ready = false, later = false, want = -1, hatY = 0, bubP = null;
   const bones = [], beams = [], food = []; let spike = null, goal = null;
   const play = (list) => { show = { list, i: 0 }; st = 0; bones.length = beams.length = food.length = 0; spike = goal = null; pose = null; };
   const snd = (name, vol, rate, pan = 0) => { if (!fast && loud > 0) sfx.sample(name, { vol: vol * loud, rate, pan }); };
@@ -107,7 +108,7 @@ export function bonesScene(c) {
   const drum = () => { food.push({ x: box[0] - 16, t: 0, y: 308 }); };
   const room = (b) => () => { boxTo = b; };
   const blast = (ats, w, safe, size = 1, wait = 0.9) => () => {
-    for (const [x, y, a, lone] of ats) { const top = x + y < 640; beams.push({ x, y, a, w, lone, s: size, t: 0, tf: wait, safe, sx: top ? -60 + rnd(-40, 40) : 690 + rnd(-40, 40), sy: top ? -80 : 560, sa: a + (top ? -2.4 : 2.4) }); }
+    for (const [x, y, a, lone] of ats) { const top = x + y < 640; beams.push({ x, y, a, w, lone, s: size, t: 0, tf: wait, on: pl ? 0.23 : 0.42, safe, sx: top ? -60 + rnd(-40, 40) : 690 + rnd(-40, 40), sy: top ? -80 : 560, sa: a + (top ? -2.4 : 2.4) }); }
     snd('servo', 0.34, 1.9);
   };
   const ROSE = [[262, 167, 0], [380, 449, Math.PI], [189, 244, -Q], [452, 368, Q]];
@@ -140,6 +141,7 @@ export function bonesScene(c) {
   const rest = () => [box[0] + 13, box[1] + 13, box[2] - 13, box[3] - 13];
   function hurt(dt) {
     hurtT += dt; heart.hit = 0.5;
+    if (pl) return scorch();
     if (hurtT < 0.085) return;
     hurtT = 0;
     if (hp > 1) { hp--; kr = Math.min(kr + 1, 12, hp - 1); }
@@ -155,6 +157,7 @@ export function bonesScene(c) {
     return [(box[0] + box[2]) / 2 + Math.sin(T * 1.1) * 26, (box[1] + box[3]) / 2 + Math.sin(T * 1.7) * 16, false];
   }
   function moveHeart(dt) {
+    if (pl) { steer(dt); return; }
     const [x0, y0, x1, y1] = rest(), [tx, ty, mine] = target(), ox = heart.x, oy = heart.y;
     if (!heart.g) {
       const dx = tx - heart.x, dy = ty - heart.y, d = Math.hypot(dx, dy), s = Math.min(d, 215 * dt);
@@ -174,7 +177,7 @@ export function bonesScene(c) {
       if (gx) heart.y += side; else heart.x += side;
       const land = gx > 0 ? heart.x >= x1 : gx < 0 ? heart.x <= x0 : heart.y >= y1;
       if (land) {
-        if (heart.thrown) { heart.thrown = false; quake = 1; snd('bonk', 0.34, 0.8, gx * 0.4); if (!fast) sfx.thud(0.5 * loud, gx * 0.4); }
+        if (heart.thrown) { heart.thrown = false; quake = 1; snd('bonk', 0.5, 0.8, gx * 0.4); if (!fast) sfx.thud(0.5 * loud, gx * 0.4); }
         heart.v = 0; heart.ground = true;
       } else if (heart.v > 0) heart.ground = false;
     }
@@ -185,7 +188,7 @@ export function bonesScene(c) {
     if (show) {
       st += dt;
       while (show.i < show.list.length && st >= show.list[show.i][0]) show.list[show.i++][1]();
-      if (show.i >= show.list.length) { loud = Math.max(0.35, loud * 0.6); const l = show.list; show.i = 1; st = l[1][0] - 0.05; }
+      if (show.i >= show.list.length) { if (pl) { show = null; return; } loud = Math.max(0.35, loud * 0.6); const l = show.list; show.i = 1; st = l[1][0] - 0.05; }
     }
     for (let i = 0; i < 4; i++) box[i] += clamp(boxTo[i] - box[i], -760 * dt, 760 * dt);
     if (heart.on) moveHeart(dt);
@@ -213,23 +216,25 @@ export function bonesScene(c) {
       if (was < b.tf && b.t >= b.tf) shot = Math.max(shot, b.w);
       const u = b.t - b.tf;
       if (u > 0.95) { beams.splice(i, 1); continue; }
-      if (u > 0.02 && u < 0.42) { const dx = heart.x - b.x, dy = heart.y - b.y, a = b.a, along = dy * Math.cos(a) - dx * Math.sin(a), off = dx * Math.cos(a) + dy * Math.sin(a); if (along > 0 && Math.abs(off) < b.w / 2 + 2) hit = true; }
+      if (u > 0.02 && u < b.on) { const dx = heart.x - b.x, dy = heart.y - b.y, a = b.a, along = dy * Math.cos(a) - dx * Math.sin(a), off = dx * Math.cos(a) + dy * Math.sin(a); if (along > 0 && Math.abs(off) < b.w / 2 + 2) hit = true; }
     }
-    if (shot) { quake = Math.min(1.6, shot / 48); snd('fire', 0.2 + shot * 0.0022, shot > 100 ? 1.0 : 1.5); if (!fast) sfx.thud((0.25 + shot * 0.005) * loud, 0); }
+    if (shot) { quake = Math.min(1.6, shot / 48); snd('fire', 0.4 + shot * 0.003, shot > 100 ? 1.0 : 1.5); if (!fast) sfx.thud((0.25 + shot * 0.005) * loud, 0); }
     if (hit) hurt(dt); else hurtT = Math.min(hurtT, 0.05);
   }
   function fight() { phase = 'fight'; stab.x = 40; stab.u = -1; stab.wait = 0.6; stage.classList.add('bn-hush'); sfx.tick(); if (!nextEl.classList.contains('on')) c.next(); }
-  function strike() { if (stab.u >= 0) return; if (stab.wait > 0) { stab.wait = 0.001; return; } stab.u = 0; sfx.sample('slash', { vol: 0.45, rate: 1.1 }); sfx.swish(0.22, -0.4); }
+  function strike() { if (stab.u >= 0) return; if (stab.wait > 0) { stab.wait = 0.001; return; } stab.u = 0; sfx.sample('slash', { vol: 0.6, rate: 1.1 }); sfx.swish(0.22, -0.4); }
   function fighting(dt) {
     if (stab.wait > 0) { stab.wait -= dt; if (stab.wait <= 0) { sel = -1; sfx.tick(); } return; }
     if (stab.u < 0) { stab.x += 540 * dt; if (stab.x > 588) strike(); return; }
     const u = (stab.u += dt);
+    if (pl && pl.nap) { dodge = calm ? 0 : Math.round(Math.sin(u * 60) * 7 * clamp(1 - (u - 0.2) / 0.7) * clamp(u * 9)); return; }
     dodge = -104 * (u < 0.62 ? easeOut(u / 0.17) : 1 - easeOut((u - 0.62) / 0.22));
+    if (pl) return;
     if (u > 1.02) { if (nextEl.classList.contains('on')) phase = 'menu'; c.next(); }
   }
   const spikeLen = () => { const u = spike.t - 0.6; return spike.size * clamp(Math.min(u / 0.07, (spike.hold + 0.16 - u) / 0.12)); };
   function drawChef(dt) {
-    const x0 = 260 + Math.round(dodge), y0 = Math.round(box[1]) - 190, doze = phase === 'menu' && idle > 18, a = (beat += dt * (doze ? 2 : 5)), k = calm ? 0.6 : 1;
+    const x0 = 260 + Math.round(dodge), y0 = Math.round(box[1]) - 190, doze = (phase === 'menu' && idle > 18) || (pl && pl.nap && !(phase === 'fight' && stab.u > 0.1)), a = (beat += dt * (doze ? 2 : 5)), k = calm ? 0.6 : 1;
     const tx = Math.round(Math.sin(a) * 1.7 * k), ty = Math.round(Math.sin(a * 2) * 1.2 * k), hx = Math.round(Math.sin(a - 0.5) * 2.2 * k), hy = Math.round(Math.sin(a * 2 - 0.7) * 1.4 * k), cx = Math.round(Math.sin(a - 1.1) * 2.6 * k);
     const at = (im, cx_, cy_, dx, dy) => g.drawImage(im, x0 + cx_ * 2 + dx, y0 + cy_ * 2 + dy);
     at(p.legs, 9, 76, 0, 0);
@@ -242,7 +247,8 @@ export function bonesScene(c) {
     const ex = x0 + hx, ey = y0 + hy, eye = (n) => r(ex + n * 2, ey + 52, 6, 6, '#fff'), lid = (n) => { r(ex + n * 2 - 2, ey + 46, 18, 20, '#fff'); g.drawImage(p.lid, ex + n * 2, ey + 54); };
     if (face === 'glow') g.drawImage(p.flame[calm ? 0 : Math.floor(T * 7) % 2], ex + 68, ey + 48);
     else if (face === 'open') { const s = Math.round(clamp((user.x - 0.5) * 3, -1, 1)) * 2; if (doze || shut === 'shut') lid(19); else eye(21 + s / 2); if (doze || shut) lid(34); else eye(36 + s / 2); }
-    at(p.hat, 10, 0, cx, hy);
+    if (pl && pl.n > 2 && !pl.nap && pl.wink === undefined && phase === 'menu') { const d = (T * 9) % 26; r(ex + 98, ey + 30 + d, 4, 6, C.ice); r(ex + 96, ey + 34 + d, 8, 4, C.ice); }
+    at(p.hat, 10, 0, cx, hy + Math.round(hatY));
     if (doze) for (let i = 0; i < 3; i++) { const u = (T * 0.32 + i / 3) % 1, z = u < 0.5 ? 2 : 3, zx = 380 + Math.round(u * 44 + Math.sin(u * 9) * 4), zy = 122 - Math.round(u * 80); if (u > 0.05 && u < 0.94) for (const [bx, by, bw] of [[0, 0, 5], [3, 1, 1], [2, 2, 1], [1, 3, 1], [0, 4, 5]]) r(zx + bx * z, zy + by * z, bw * z, z, '#fff'); }
   }
   function bone(x, y0, y1, col = '#fff') {
@@ -257,10 +263,11 @@ export function bonesScene(c) {
     g.fillStyle = '#fff'; g.fillRect(x0 + 2, y - 3, x1 - x0 - 4, 6);
     for (const [x, s] of [[x0, 0], [x1 - 6, 1]]) { g.fillRect(x + (s ? 2 : 0), y - 5, 4, 4); g.fillRect(x + (s ? 2 : 0), y + 1, 4, 4); g.fillRect(x + (s ? 0 : 2), y - 5, 4, 10); }
   }
+  function drawHeart() { if (heart.on && !(heart.hit > 0 && !calm && Math.floor(T * 12) % 2)) { g.globalAlpha = heart.hit > 0 && calm ? 0.6 : 1; g.drawImage(heart.g ? p.blue.get(heart.g) : p.red, Math.round(heart.x) - 8, Math.round(heart.y) - 8); g.globalAlpha = 1; } }
   function drawBox() {
     const [x0, y0, x1, y1] = box.map(Math.round);
     r(x0, y0, x1 - x0, y1 - y0, '#fff'); r(x0 + 5, y0 + 5, x1 - x0 - 10, y1 - y0 - 10, '#000');
-    if (phase === 'fight' && stab.wait > 0) {
+    if (pl && phase === 'menu') { if (pl.list) { const q = pl.list.pos[pl.i]; g.drawImage(p.red, q[0] - 36, q[1] + 11); } } else if (phase === 'fight' && stab.wait > 0) {
       g.drawImage(p.red, 64, 280); g.font = "32px 'NeoDunggeunmo'"; g.fillStyle = '#fff';
       const m = g.measureText('*'); g.fillText('* 뼈 셰프', 100, Math.round(290 + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2));
     } else if (phase === 'fight') {
@@ -283,7 +290,7 @@ export function bonesScene(c) {
       }
     }
     for (const f of food) g.drawImage(p.drum, Math.round(f.x) - 11, Math.round(f.y) - 10);
-    if (heart.on && !(heart.hit > 0 && !calm && Math.floor(T * 12) % 2)) { g.globalAlpha = heart.hit > 0 && calm ? 0.6 : 1; g.drawImage(heart.g ? p.blue.get(heart.g) : p.red, Math.round(heart.x) - 8, Math.round(heart.y) - 8); }
+    drawHeart();
     g.restore();
   }
   function text(str, x, y, col, step = 15) { const m = p.ch(col); for (const ch of str) { if (ch !== ' ') g.drawImage(m[ch], x, y); x += ch === ' ' ? 10 : step; } }
@@ -296,7 +303,7 @@ export function bonesScene(c) {
     const col = kr > 0 ? C.kr : '#ffffff', s = String(hp).padStart(2, '0');
     text(s, 416, 404, col); text('/', 455, 404, col); text('20', 479, 404, col);
     BTN.forEach((x, i) => g.drawImage(p.btn[i][sel === i ? 1 : 0], x, 432));
-    if (sel >= 0 && phase === 'menu') g.drawImage(p.red, BTN[sel] + 9, 446);
+    if (sel >= 0 && phase === 'menu' && !(pl && pl.list)) g.drawImage(p.red, BTN[sel] + 9, 446);
   }
   const fillTex = (x, y, w, h) => g.drawImage(p.tex, x - w / 8, y - h / 8, w * 1.25, h * 1.25);
   function drawBeams() {
@@ -306,7 +313,7 @@ export function bonesScene(c) {
       g.save(); g.translate(Math.round(lerp(b.sx, b.x, k)), Math.round(lerp(b.sy, b.y, k))); g.rotate(lerp(b.sa, b.a, k));
       if (!ray) g.drawImage(p.fish[u < -0.16 ? 0 : Math.round(clamp((u + 0.16) / 0.13) * 4)], -64 * s, -60 * s - back, 128 * s, 120 * s);
       else {
-        const fade = clamp((u - 0.36) / 0.34), w = b.w * clamp(u / (calm ? 0.22 : 0.07)) * (1 - fade * 0.55) * (calm ? 1 : 1 + Math.sin(u * 42) * 0.04), y = 16 * s - back, L = 900 + back;
+        const fade = clamp((u - b.on + 0.06) / 0.34), w = b.w * clamp(u / (calm ? 0.22 : 0.07)) * (1 - fade * 0.55) * (calm ? 1 : 1 + Math.sin(u * 42) * 0.04), y = 16 * s - back, L = 900 + back;
         g.globalAlpha = (1 - fade) * (calm ? 0.8 : 1);
         if (fade > 0) { g.globalAlpha *= b.lone ? 0.82 : 0.6; fillTex(-w / 2, y, w, L); fillTex(-w * 0.36, y, w * 0.72, L); } else { fillTex(-w * 0.28, y, w * 0.56, L); fillTex(-w * 0.4, y + 12 * s, w * 0.8, L); fillTex(-w / 2, y + 24 * s, w, L); }
       }
@@ -320,20 +327,22 @@ export function bonesScene(c) {
     g.translate(OX + Math.round(rnd(-q, q)), Math.round(rnd(-q, q)));
     if (phase === 'intro' || phase === 'out') { if (heart.on) g.drawImage(p.red, Math.round(heart.x) - 8, Math.round(heart.y) - 8); return; }
     if (phase === 'black') return;
-    drawChef(dt); if (!reading()) drawBox(); drawStatus(); drawBeams();
+    if (phase === 'dead') { drawDead(dt); return; }
+    drawChef(dt); if (!reading()) drawBox(); drawStatus(); drawBeams(); if (pl && phase === 'battle' && beams.length) drawHeart();
     if (phase === 'fight' && stab.u >= 0) {
       const u = stab.u, k = clamp(u / 0.13), e = clamp((u - 0.13) / 0.16);
       if (e < 1) for (const o of [-18, 0, 18]) for (let i = Math.floor(e * 26); i < k * 26; i++) r(352 + o - i * 2.6, 92 + i * 4.4 + Math.abs(o) * 0.4, 5, 6, C.red);
-      if (u > 0.1) { const y = 30 - Math.round(Math.sin(clamp((u - 0.1) / 0.3) * Math.PI) * 10); let x = 276; for (const ch of 'MISS') { g.drawImage(p.miss[ch], x, y); x += p.miss[ch].width + 4; } }
+      if (pl && pl.nap) drawCrit(u);
+      else if (u > 0.1) { const y = 30 - Math.round(Math.sin(clamp((u - 0.1) / 0.3) * Math.PI) * 10); let x = 276; for (const ch of 'MISS') { g.drawImage(p.miss[ch], x, y); x += p.miss[ch].width + 4; } }
     }
     g.setTransform(1, 0, 0, 1, OX, 0);
-    if (phase === 'battle' && bub && !reading()) g.drawImage(bub, 387, 80);
+    if (pl ? pl.talk : phase === 'battle' && bub && !reading()) g.drawImage(pl ? bubP : bub, 387, 80);
   }
   let checkT = 0, sized = '';
   function check() {
     const b = stage.classList.contains('text-large');
     calm = c.reduce();
-    if (b !== big) { big = b; bub = b ? bubble(276, 104) : bubble(210, 101); }
+    if (b !== big) { big = b; bub = b ? bubble(276, 104) : bubble(210, 101); bubP = b ? bubble(276, 136) : bub; }
     const k = devicePixelRatio || 1, sh = stage.clientHeight, sw = stage.clientWidth, size = `${sw} ${sh} ${k}`;
     if (size === sized) return;
     sized = size;
@@ -343,6 +352,316 @@ export function bonesScene(c) {
     cv.classList.toggle('soft', h < H);
   }
   const btnAt = (x, y) => (y > 428 && y < 478 ? BTN.findIndex((b) => x > b - 4 && x < b + 114) : -1);
+  const setEl = document.getElementById('settings');
+  const say = { box: make('div', 'bn-text', root), list: make('div', 'bn-list', root), talk: make('div', 'bn-say', root), hint: make('div', 'bn-hint', root) };
+  const ink = { runs: [], i: 0, n: 0, wait: 0, voice: 0, on: false };
+  function write(el, str, voice = 300) {
+    el.textContent = '';
+    ink.runs = str.split('\n').map((line) => { const q = make('p', '', el), done = document.createTextNode(''), rest = make('span', '', q); q.prepend(done); rest.textContent = line; return { line, done, rest }; });
+    ink.i = ink.n = 0; ink.wait = 0; ink.voice = voice; ink.on = true;
+  }
+  function inkAll() { for (const q of ink.runs) { q.done.data = q.line; q.rest.textContent = ''; } ink.on = false; }
+  function inkStep(dt) {
+    ink.wait -= dt;
+    while (ink.on && ink.wait <= 0) {
+      const q = ink.runs[ink.i];
+      if (!q) { ink.on = false; break; }
+      const ch = q.line[ink.n++];
+      if (ch === undefined) { ink.i++; ink.n = 0; ink.wait += 0.12; continue; }
+      q.done.data = q.line.slice(0, ink.n); q.rest.textContent = q.line.slice(ink.n);
+      if (ch !== ' ' && ink.n % 2) sfx.blip(ink.voice);
+      ink.wait += '.?!…'.includes(ch) ? 0.16 : ch === ',' ? 0.1 : 0.032;
+    }
+  }
+  const hush = () => { for (const k of ['box', 'list', 'talk']) say[k].textContent = ''; ink.on = false; ink.runs = []; if (pl) { pl.list = null; pl.talk = false; } };
+  function hint(...lines) {
+    const b = phase === 'battle' ? boxTo : null;
+    say.hint.classList.toggle('side', !!b); say.hint.classList.remove('warm');
+    say.hint.style.cssText = b ? `right:calc(50% + ${320 - b[0] + 14} * var(--n));top:calc(${(b[1] + b[3]) / 2 - 22} * var(--n));text-align:right` : '';
+    say.hint.textContent = ''; for (const s of lines) make('p', '', say.hint, s);
+  }
+  const ROOM = [167, 238, 473, 390];
+  const fence = (s, gap, n = 2, half = 28, v = 135) => () => { for (let i = 0; i < n; i++) bones.push({ x: s < 0 ? box[0] - 12 - i * 16 : box[2] + 12 + i * 16, v: -s * v, gap, half }); };
+  const still = (s, v = 135) => () => { bones.push({ x: s < 0 ? box[0] - 12 : box[2] + 12, v: -s * v, ice: 140 }); };
+  const hop = (s, h, n = 1, v = 150) => () => { for (let i = 0; i < n; i++) bones.push({ x: (s < 0 ? box[0] - 12 - i * 14 : box[2] + 12 + i * 14), v: -s * v, stub: h }); };
+  const doors = (low = 18, top = 320, n = 2) => () => { const end = box[3] - 5 - low, half = (end - top) / 2; for (const s of [-1, 1]) for (let i = 0; i < n; i++) bones.push({ x: s < 0 ? box[0] - 12 - i * 14 : box[2] + 12 + i * 14, v: -s * 150, gap: end - half, half, low }); };
+  const ray = (from, w = 36, wait = 0.8) => () => {
+    const x = clamp(heart.x, 254, 393), y = clamp(heart.y, 239, 378);
+    blast([{ L: [189, y, -Q], R: [456, y, Q], U: [x, 167, 0], D: [x, 449, Math.PI] }[from]], w, null, 1, wait)();
+  };
+  const both = (a, b) => () => { a(); b(); };
+  const WAVES = [null,
+    { room: ROOM, list: [[0.1, () => { face = 'open'; }], [0.2, fence(-1, 284)], [1.05, fence(1, 344)], [1.9, fence(-1, 280)], [2.6, () => { face = 'glow'; sfx.clink(0, 1.5); }], [2.7, still(1)], [3.0, still(1)], [3.9, () => { face = 'open'; }], [4.0, both(fence(-1, 344), fence(1, 344))], [6.4, () => {}]] },
+    { room: WIDE, list: [[0.1, raise('up')], [0.5, slam(DOWN, 'down')], [0.7, hop(1, 18)], [1.75, doors()], [2.85, hop(1, 24, 3)], [3.6, doors()], [4.2, hop(-1, 42, 2)], [5.0, raise('up')], [5.15, () => { pose = 'down'; grow(DOWN, 26, 0.1)(); }], [6.3, free], [6.4, () => {}]] },
+    { room: SMALL, list: [[0.1, () => { face = 'glow'; }], [0.2, ray('L')], [1.2, ray('U')], [2.2, ray('R')], [3.15, both(ray('L'), ray('D'))], [4.3, blast([[140, 307, -Q], [507, 307, Q]], 98, null, 1.5, 1.05)], [5.7, () => { face = 'open'; }], [6.2, () => {}]] },
+  ];
+  const WARN = [null, '파란 뼈는 가만히 있으면 안 아파요.', '하트가 파래지면 위로 폴짝 뛰세요.', '생선구이 나가요. 눈이 마주치면 비키세요!'];
+  const MENUS = [null, '* 이번에는 손님 차례예요!', '* 솥에서 사골 냄새가 나요.', '* 뼈 셰프가 하품을 참고 있어요.', '* 뼈 셰프가 서서 졸고 있어요.\n* 먹을까요? 봐줄까요?'];
+  const ACTS = [
+    { name: '살펴보기', text: ['* 뼈 셰프. 손맛 1, 뱃살 0.\n* 제일 만만한 셰프예요.\n* 칼질보다 낮잠을 잘해요.'], back: ['뱃살은요… 뼈라서 그래요.'] },
+    { name: '농담하기', nice: 1, text: ['* 뼈 때리는 농담을 했어요.\n* 셰프가 뼈도 못 추리고 웃어요!', '* 사골 농담을 또 우려먹었어요.\n* 두 번째가 더 진해요.'], back: ['하하! 웃다가 갈비뼈 빠질 뻔했어요.', '우려낼수록 깊은 맛이죠.'] },
+    { name: '칭찬하기', nice: 1, text: ['* 국물이 뼛속까지 따뜻하다고\n  말해 줬어요.', '* 모자가 잘 어울린다고 했어요.\n* 셰프가 모자를 고쳐 써요.'], back: ['볼이 없는데 볼이 빨개졌어요.', '머리가 뼈라서 모자가 잘 맞아요.'] },
+    { name: '메뉴 묻기', nice: 1, text: ['* 오늘의 메뉴를 물어봤어요.\n* 사골국, 뼈해장국, 갈비찜.\n* 왠지 전부 본인 이야기 같아요.', '* 숨은 메뉴를 물어봤어요.\n* 뼈 없는 닭발이래요.'], back: ['뼈를 갈아 넣었어요. 정말로요.', '저한테는 좀 무서운 메뉴예요.'] },
+  ];
+  const FOODS = [['호박 파이', '를', 20], ['별사탕', '을', 8], ['김밥 한 줄', '을', 14]];
+  const MISSED = ['포크가 안 박히죠? 살이 없거든요.', '또요? 저는 뼈밖에 없다니까요.', '헉헉… 피하는 것도 일이네요.'];
+  const ATE = ['제 앞에서 다른 집 음식을 드세요?', '맛있어요? 저는 먹으면 다 새요.', '그건 인정이에요. 한입만요.'];
+  const FULL = ['디저트가 아직 남았는데요?', '조금만 더 드시고 가세요.'];
+  const btnNear = (x, y, touch) => { if (!touch) return btnAt(x, y); if (y < 396) return -1; let n = 0; BTN.forEach((b, i) => { if (Math.abs(b + 55 - x) < Math.abs(BTN[n] + 55 - x)) n = i; }); return n; };
+  function rowAt(L, x, y, touch) {
+    let n = -1, d0 = 1e9;
+    L.pos.forEach((q, i) => { const dy = Math.abs(y - q[1] - 19), dx = Math.max(q[0] - 50 - x, x - q[0] - 190, 0), d = dy + dx * 2; if (dy < (touch ? 34 : 24) && dx < (touch ? 60 : 24) && d < d0) { d0 = d; n = i; } });
+    return n;
+  }
+  const unit = (q) => [q.x * W - OX, q.y * H];
+  const DIRS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', KeyX: 'slow', ShiftLeft: 'slow', ShiftRight: 'slow' };
+  const hands = {
+    down(q) {
+      const [x, y] = unit(q); pl.idle = idle = 0; pl.touch = q.touch; pl.mouse = !q.touch;
+      if (q.button === 2) { pl.q.push({ k: 'back' }); return; }
+      pl.q.push({ k: 'down', x, y }); pl.press = true;
+      if (q.touch) { pl.by = 'touch'; pl.grab = [x, y, heart.x, heart.y]; pl.to = [heart.x, heart.y]; }
+    },
+    move(q) {
+      const [x, y] = unit(q);
+      const K = pl.held;
+      if (Math.hypot(x - pl.px, y - pl.py) < (pl.by === 'key' && pl.steer ? 14 : 2) || (pl.steer && !q.touch && (K.l || K.r || K.u || K.d))) return;
+      pl.px = x; pl.py = y; pl.idle = idle = 0;
+      if (q.touch) {
+        if (!pl.grab) return;
+        const G0 = pl.grab, b = rest(), far = 1.35;
+        for (const i of [0, 1]) { const v = G0[i + 2] + ([x, y][i] - G0[i]) * far, c1 = clamp(v, b[i], b[i + 2]); pl.to[i] = c1; G0[i] += (v - c1) / far; }
+        return;
+      }
+      pl.by = 'ptr'; pl.to = [x, y]; pl.q.push({ k: 'over', x, y });
+    },
+    up() { pl.press = false; pl.grab = null; },
+    key(code, on, e) {
+      const d = DIRS[code], ok = code === 'KeyZ' || code === 'Enter' || code === 'Space';
+      if (!d && !ok) return code === 'Escape';
+      if (d) pl.held[d] = on ? 1 : 0; else if (code === 'Space') pl.held.j = on ? 1 : 0;
+      if (!on || e.repeat) return true;
+      pl.idle = idle = 0; pl.touch = pl.mouse = false;
+      if (d && d !== 'slow') pl.by = 'key';
+      pl.q.push(ok ? { k: 'ok' } : d === 'slow' ? { k: 'back' } : { k: 'dir', dx: (d === 'r') - (d === 'l'), dy: (d === 'd') - (d === 'u') });
+      return true;
+    },
+    lost() { pl.held = { l: 0, r: 0, u: 0, d: 0, slow: 0, j: 0 }; pl.press = false; pl.grab = null; },
+  };
+  function steer(dt) {
+    const [x0, y0, x1, y1] = rest(), ox = heart.x, oy = heart.y, K = pl.held, by = pl.steer ? pl.by : '', sp = K.slow ? 75 : 150;
+    if (!heart.g) {
+      if (by === 'key') { heart.x += (K.r - K.l) * sp * dt; heart.y += (K.d - K.u) * sp * dt; } else if (by && (by === 'ptr' || pl.grab)) { const dx = clamp(pl.to[0], x0, x1) - heart.x, dy = clamp(pl.to[1], y0, y1) - heart.y, d = Math.hypot(dx, dy), s = Math.min(d, (by === 'ptr' ? 230 : 330) * dt); if (d > 0.3) { heart.x += (dx / d) * s; heart.y += (dy / d) * s; } }
+    } else {
+      const high = by === 'ptr' && pl.to[1] < heart.y - (heart.ground ? 14 : 3), up1 = (by === 'key' && K.u) || K.j || (by !== 'key' && pl.press) || high;
+      if (heart.thrown) heart.v = 980;
+      else if (heart.ground) { if (up1) { heart.v = -180; heart.ground = false; sfx.pull(1); } } else {
+        if (!up1 && heart.v < -30) heart.v = -30;
+        heart.v += (heart.v < -120 ? 180 : heart.v < -30 ? 450 : heart.v <= 15 ? 180 : heart.v < 240 ? 540 : 0) * dt;
+      }
+      heart.y += heart.v * dt;
+      if (by === 'key') heart.x += (K.r - K.l) * sp * dt; else if (by && (by === 'ptr' || pl.grab)) heart.x += clamp(pl.to[0] - heart.x, -190 * dt, 190 * dt);
+      if (heart.y >= y1) {
+        if (heart.thrown) { heart.thrown = false; quake = 1; pl.press = false; snd('bonk', 0.5, 0.8); sfx.thud(0.5, 0); }
+        heart.v = 0; heart.ground = true;
+      }
+    }
+    heart.x = clamp(heart.x, x0, x1); heart.y = clamp(heart.y, y0, y1);
+    heart.moved = Math.hypot(heart.x - ox, heart.y - oy) / Math.max(dt, 0.001);
+  }
+  function scorch() {
+    if (hurtT < 0.1 || pl.dead) return;
+    hurtT = 0; hp--;
+    if (++pl.burn % 3 === 0) kr = Math.min(kr + 1, 6);
+    kr = Math.min(kr, Math.max(0, hp - 1));
+    if (T - hurtS > 0.13) { hurtS = T; sfx.sample('bonk', { vol: 0.42, rate: 1.9 }); }
+    if (hp <= 0) { hp = 0; pl.dead = true; }
+  }
+  function* hold(s) { while (s > 0) { s -= yield; pl.q.length = 0; } }
+  function* tell(el, str, voice, auto) {
+    write(el, str, voice);
+    for (let t = 0; ;) {
+      const dt = yield; let e;
+      while ((e = pl.q.shift())) if (e.k === 'ok' || e.k === 'back' || e.k === 'down') { if (!ink.on) { sfx.tick(); return; } inkAll(); t = 0; }
+      if (!ink.on && (t += dt) > auto) return;
+    }
+  }
+  function* chat(str) { pl.talk = true; yield* tell(say.talk, str, 150, 1.1 + str.length * 0.05); say.talk.textContent = ''; pl.talk = false; }
+  function show1(names, pos) {
+    say.list.textContent = ''; pl.i = 0; pl.list = { pos: pos.slice(0, names.length) };
+    names.forEach(([n, warm], i) => { const q = make('span', warm ? 'warm' : '', say.list); q.textContent = n; q.style.cssText = `left:calc(50% + ${pos[i][0] - 320} * var(--n));top:calc(${pos[i][1]} * var(--n))`; });
+  }
+  function* ask(names, pos, two) {
+    show1(names, pos);
+    for (;;) {
+      yield; let e;
+      while ((e = pl.q.shift())) {
+        if (e.k === 'ok') { sfx.tick(); sfx.pull(4); return pl.i; }
+        if (e.k === 'back' && two) return -1;
+        if (e.k === 'dir') { const n = e.dy ? pl.i + e.dy * 2 : pl.i ^ 1; if (n >= 0 && n < names.length) { pl.i = n; sfx.tick(); } }
+        if (e.k === 'over' || e.k === 'down') {
+          const n = rowAt(pl.list, e.x, e.y, pl.touch);
+          if (n >= 0) { if (n !== pl.i) { pl.i = n; if (e.k === 'over') sfx.tick(); } if (e.k === 'down') { sfx.tick(); sfx.pull(4); return n; } } else if (e.k === 'down' && two) { const b = btnNear(e.x, e.y, pl.touch); if (b >= 0) return b === sel ? -1 : -2 - b; }
+        }
+      }
+    }
+  }
+  const spare = () => pl.kind > 1 || pl.n > 2;
+  const PLACE = [[100, 271], [356, 271], [100, 309], [356, 309]];
+  function* pick() {
+    const text = pl.n > 3 ? MENUS[4] : hp < 7 && pl.food.length ? '* 배고파요. 양념이 필요해요!' : pl.n > 1 && spare() ? `${MENUS[pl.n]}\n* 이제 봐줄 수 있을 것 같아요.` : MENUS[pl.n];
+    phase = 'menu'; boxTo = MENU; sel = pl.last; heart.on = false; pose = null; face = 'open'; idle = 0;
+    if (pl.first) { write(say.box, text); inkAll(); } else { while (box[1] !== MENU[1] || box[0] !== MENU[0]) yield; pl.q.length = 0; write(say.box, text); }
+    if (!pl.told) hint(...(pl.touch ? ['눌러서 고르기'] : ['← → 고르기 · Z 확인', '마우스로 눌러도 돼요']));
+    let open = pl.first ? want : -1; pl.first = false; want = -1;
+    const go = (n) => { if (n !== sel) { sel = n; sfx.tick(); } };
+    for (;;) {
+      if (open >= 0) {
+        go(open); sfx.pull(4); pl.told = true; hint();
+        const L = [[['* 뼈 셰프', spare()]], ACTS.map((a) => [`* ${a.name}`]), pl.food.map((f) => [`* ${FOODS[f][0]}`]), [['* 봐주기', spare()]]][open];
+        if (L.length) {
+          inkAll(); say.box.style.visibility = 'hidden';
+          const i = yield* ask(L, PLACE, true);
+          say.list.textContent = ''; pl.list = null; say.box.style.visibility = '';
+          if (i >= 0) { pl.last = sel; sel = -1; say.box.textContent = ''; return [open, i]; }
+          sfx.tick(); open = -2 - i;
+          if (i < -1) continue;
+        } else write(say.box, '* 양념통이 텅 비었어요.');
+        open = -1;
+      }
+      yield; let e;
+      while (open < 0 && (e = pl.q.shift())) {
+        if (e.k === 'dir' && e.dx) go((sel + e.dx + 4) % 4);
+        if (e.k === 'ok') open = sel;
+        if (e.k === 'back') inkAll();
+        if (e.k === 'over' || e.k === 'down') { const b = btnNear(e.x, e.y, pl.touch); if (b < 0) { if (e.k === 'down') { if (ink.on) inkAll(); else { sfx.tick(); hint('아래 단추를 하나 눌러 보세요'); say.hint.classList.add('warm'); } } } else if (e.k === 'down') open = b; else go(b); }
+      }
+    }
+  }
+  function* stabbing() {
+    hush(); phase = 'fight'; sel = -1; stab.x = 40; stab.u = -1; stab.wait = 0; pl.q.length = 0;
+    let was = false;
+    while (stab.u < (pl.nap ? 2.1 : 1.02)) {
+      yield; let e;
+      while ((e = pl.q.shift())) if ((e.k === 'ok' || e.k === 'down') && stab.x > 130) strike();
+      if (stab.u > 0.1 && !was) { was = true; if (pl.nap) { const d = Math.abs(stab.x - 285); pl.hit = d < 26 ? '9999999' : d < 110 ? '999999' : '99999'; sfx.sample('bonk', { vol: 0.5, rate: 0.9 }); sfx.sample('crash', { vol: 0.14, rate: 1.6 }); quake = 0.8; } }
+      if (pl.nap && was) winkT = 1;
+      hatY = pl.nap && stab.u > 0.1 ? -30 * Math.sin(clamp((stab.u - 0.1) / 0.55) * Math.PI) : 0;
+    }
+    dodge = hatY = 0;
+  }
+  function* burnt() {
+    phase = 'dead'; play([]); show = null; kr = 0; quake = 0; hush(); hint(); pl.gone = 0; pl.bits = null;
+    yield* hold(0.55); pl.gone = 1; sfx.sample('glass', { vol: 0.42, rate: 1.7 });
+    yield* hold(0.85); pl.gone = 2; sfx.sample('crash', { vol: 0.36, rate: 1.7 });
+    pl.bits = Array.from({ length: 6 }, (_, i) => ({ x: heart.x + (i % 3 - 1) * 5, y: heart.y + (i > 2 ? 4 : -4), vx: (i % 3 - 1) * 70 + rnd(-30, 30), vy: rnd(-170, -70), r: rnd(0, 6) }));
+    yield* hold(1.1);
+    say.box.classList.add('over');
+    yield* tell(say.box, pl.falls++ % 2 ? '조금만 더 끓이면 돼요.\n거의 다 왔어요.' : '탄 냄비도 닦으면 새 냄비예요.\n다시 불을 켜 볼까요?', 150, 0.15);
+    const i = yield* ask([['다시 하기'], ['그만하기']], [[154, 322], [394, 322]], false);
+    say.box.classList.remove('over'); hush();
+    return i;
+  }
+  function* wave(lines) {
+    const A = WAVES[pl.n];
+    for (;;) {
+      hush(); phase = 'battle'; boxTo = A.room; sel = -1; pose = null; face = 'open'; loud = 1;
+      Object.assign(heart, { on: true, x: (A.room[0] + A.room[2]) / 2, y: (A.room[1] + A.room[3]) / 2, v: 0, g: null, thrown: false, ground: false, hit: 0 });
+      yield* hold(0.3);
+      if (pl.n === 1) hint(...(pl.touch ? ['화면 아무 데나', '밀어서 피하기'] : pl.mouse ? ['마우스로 피하기', '↑ ↓ ← → 도 돼요'] : ['↑ ↓ ← → 피하기', '마우스도 돼요']));
+      if (pl.n === 2) hint(...[pl.touch ? '톡 = 점프' : pl.mouse ? '누르면 점프' : '↑ 점프', '길게 = 더 높이']);
+      for (const s of lines) yield* chat(s);
+      yield* hold(0.12);
+      pl.steer = true; pl.by = ''; pl.burn = 0; pl.grab = null; pl.press = false; hurtT = 0; play(A.list);
+      for (let t = 0; show && !pl.dead;) { t += yield; pl.q.length = 0; if (t > 2.6 && say.hint.firstChild) hint(); }
+      pl.steer = false; hint();
+      if (!pl.dead) { play([]); show = null; free(); heart.on = false; return true; }
+      if ((yield* burnt()) === 1) return false;
+      pl.dead = false; hp = 20; kr = 0; lines = ['식기 전에\n한 그릇 더!'];
+    }
+  }
+  function* bow(str) {
+    hush(); phase = 'menu'; boxTo = MENU; sel = -1; face = 'open'; pl.wink = 0; sfx.swish(0.2, 0); sfx.sparkle();
+    yield* chat(str);
+    yield* hold(0.25);
+    return 'win';
+  }
+  function* turns() {
+    for (;;) {
+      const [b, i] = yield* pick(), lines = [];
+      if (b === 0) {
+        yield* stabbing();
+        if (pl.nap) { pl.nap = false; return yield* bow('앗! 저 방금 뼈 맞았어요?\n…잘 먹었습니다.'); }
+        lines.push(MISSED[pl.n - 1]);
+      } else if (b === 1) {
+        const a = ACTS[i], k = (pl.acts[i] = (pl.acts[i] || 0) + 1) - 1; if (a.nice) pl.kind++;
+        yield* tell(say.box, a.text[k % a.text.length], 300, 3);
+        lines.push(a.back[k % a.back.length]);
+      } else if (b === 2) {
+        const f = pl.food.splice(i, 1)[0], [name, to, n] = FOODS[f], was = hp;
+        hp = Math.min(20, hp + n); kr = 0; sfx.pop(); pl.chime = 0.2;
+        yield* tell(say.box, `* ${name}${to} 먹었어요.\n* HP가 ${hp === 20 ? '가득' : hp - was} 찼어요!`, 300, 2.4);
+        lines.push(ATE[f]);
+      } else if (spare()) { if (pl.nap) pl.nap = false; return yield* bow('헤헤, 저도 봐드릴게요. 배고프면 또 오세요!'); } else {
+        yield* tell(say.box, '* 손님 배가 아직 덜 불러 보여요.', 300, 2.2);
+        lines.push(FULL[(pl.n - 1) % 2]);
+      }
+      say.box.textContent = '';
+      if (pl.nap) { yield* tell(say.box, '* 셰프는 대답 대신 코를 골아요.', 300, 2); continue; }
+      if (!(yield* wave([...lines, WARN[pl.n]]))) return 'lose';
+      if (++pl.n > 3) pl.nap = true;
+    }
+  }
+  function myTurn() {
+    later = ready = true; want = -1; show = null; bones.length = beams.length = food.length = 0; spike = goal = null; heart.g = null; heart.on = false; pose = null; face = 'open'; kr = 0;
+    phase = 'menu'; boxTo = MENU; sel = 0; idle = 0; loud = 1;
+    stage.classList.remove('bn-talk', 'bn-hush'); stage.classList.add('bn-box'); sfx.tick();
+  }
+  function waiting(dt, stop) {
+    if (stop) { if (pl && !pl.paused) { pl.paused = true; hands.lost(); } return; }
+    if (pl && pl.paused) { pl.paused = false; pl.by = ''; const b = document.activeElement; if (b && b.classList.contains('gear')) b.blur(); }
+    if (phase !== 'battle') for (let i = 0; i < 4; i++) { const v = (pl ? 900 : 4000) * dt; box[i] += clamp(boxTo[i] - box[i], -v, v); }
+    if (phase === 'menu') idle += dt;
+    if (!pl) { if (ready) { if (hp < 20 && (krT += dt) > 0.04) { krT = 0; hp++; } if (want >= 0 && nextEl.classList.contains('on')) c.next(); const i = btnAt(user.x * W - OX, user.y * H); if (i >= 0 && i !== sel && T - user.t < 0.2) { sel = i; sfx.tick(); } } return; }
+    if (pl.chime > 0 && (pl.chime -= dt) <= 0) sfx.sparkle();
+    if (pl.wink !== undefined) { pl.wink += dt; look = 1; winkT = pl.wink < 0.45 ? 1 : -0.5; hatY = pl.wink < 0.4 ? -12 * Math.sin((pl.wink / 0.4) * Math.PI) : 0; }
+    inkStep(dt);
+    if ((pl.idle += dt) > 90) { pl.end('skip'); return; }
+    const r1 = pl.run.next(dt);
+    if (pl && r1.done) pl.end(r1.value);
+  }
+  function guest(stop) {
+    return new Promise((res) => {
+      const me = (pl = { q: [], held: { l: 0, r: 0, u: 0, d: 0, slow: 0, j: 0 }, by: '', to: [320, 320], px: user.x * W - OX, py: user.y * H, touch: matchMedia('(pointer: coarse)').matches, idle: 0, n: 1, last: 0, kind: 0, acts: [], food: [0, 1, 2], falls: 0, burn: 0, first: true, run: turns() });
+      ready = false; hp = 20; kr = 0; pl.last = sel < 0 ? 0 : sel;
+      const letGo = takeInput(stage, hands);
+      me.end = (how) => {
+        if (pl !== me) return;
+        letGo(); hush(); hint(); say.box.classList.remove('over'); say.box.style.visibility = ''; pl = null;
+        play([]); show = null; free(); heart.on = false; heart.hit = 0; kr = 0; hp = how === 'lose' || me.dead ? 20 : Math.max(1, hp); hatY = dodge = 0; quake = 0; idle = 0; winkT = 2.5;
+        if (!gone) { phase = 'menu'; boxTo = MENU; for (let i = 0; i < 4; i++) box[i] = MENU[i]; sel = -1; face = 'open'; }
+        res(how);
+      };
+      me.run.next(0);
+      stop.then(() => me.end('skip'));
+    });
+  }
+  function drawDead(dt) {
+    if (!pl || pl.gone === undefined) return;
+    const x = Math.round(heart.x), y = Math.round(heart.y);
+    if (pl.gone === 0) g.drawImage(p.red, x - 8, y - 8);
+    if (pl.gone === 1) { g.drawImage(p.red, 0, 0, 8, 16, x - 10, y - 8, 8, 16); g.drawImage(p.red, 8, 0, 8, 16, x + 2, y - 8, 8, 16); [0, 1, 0, -1, 0, 1].forEach((d, i) => { r(x - 2 + d * 2, y - 6 + i * 2, 2, 2, C.red); r(x + 2 + d * 2, y - 6 + i * 2, 1, 2, '#000'); }); }
+    if (pl.bits) for (const b of pl.bits) { b.vy += 420 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += dt * 9; const w = 3 + Math.round(Math.abs(Math.sin(b.r)) * 6), h = 3 + Math.round(Math.abs(Math.cos(b.r)) * 6); if (b.y < 500) r(b.x - w / 2, b.y - h / 2, w, h, C.red); }
+    if (pl.list) { const q = pl.list.pos[pl.i]; g.drawImage(p.red, q[0] - 32, q[1] + 11); }
+  }
+  function drawCrit(u) {
+    if (u < 0.1 || !pl.hit) return;
+    if (!p.crit) p.crit = spr(CH['9'], 3, { '#': C.red });
+    const w = 22 * pl.hit.length - 4, y = 14 - Math.round(Math.sin(clamp((u - 0.1) / 0.3) * Math.PI) * 12);
+    for (let i = 0; i < pl.hit.length; i++) g.drawImage(p.crit, Math.round(320 - w / 2) + i * 22, y);
+    r(238, 42, 164, 14, '#000'); r(240, 44, 160, 10, '#404040'); r(240, 44, 160 * (1 - clamp((u - 0.2) / 0.8)), 10, '#00ff00');
+  }
+  if (/[?&]dev=1/.test(location.search)) root.bn = { get pl() { return pl; }, get s() { return { phase, n: pl && pl.n, hp, kr, sel, steer: !!(pl && pl.steer), dead: !!(pl && pl.dead), talk: !!(pl && pl.talk), list: pl && pl.list ? pl.list.pos : null, i: pl && pl.i, box, heart, bones, beams, spike, st, spare: !!(pl && spare()), text: say.box.textContent, typing: ink.on }; } };
   const up = () => { const h = user.hold; if (!h) return; user.hold = null; user.t = T - 1.3; if (performance.now() - h < 260 && !gone) c.next(); };
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   check();
@@ -360,6 +679,7 @@ export function bonesScene(c) {
       sfx.thud(0.3, 0); sfx.clink(0, 0.8);
     },
     cue(name) {
+      if (name === 'turn') { myTurn(); return; }
       phase = 'battle'; sel = -1; dodge = 0; loud = 1;
       stage.classList.remove('bn-box', 'bn-hush'); stage.classList.add('bn-talk');
       if (!heart.on) { heart.on = true; heart.x = 323; heart.y = 320; }
@@ -369,31 +689,34 @@ export function bonesScene(c) {
     click(x, y, e) {
       const px = x * W - OX, py = y * H;
       if (reading()) return;
+      if (later) { if (ready) want = btnAt(px, py); return; }
       if (phase === 'fight') { e.stopPropagation(); strike(); return; }
       if (phase === 'menu' && btnAt(px, py) === 0) { e.stopPropagation(); fight(); return; }
       user.x = c.mouse.x = x; user.y = c.mouse.y = y; user.t = T;
       if (phase === 'battle' && e.pointerType === 'touch' && px > box[0] - 30 && px < box[2] + 30 && py > box[1] - 20 && py < box[3] + 10) { e.stopPropagation(); user.hold = performance.now(); }
     },
     hurry() { fast = true; },
+    play: (line, stop) => guest(stop),
     update(t, dt) {
       T = t;
       if ((checkT -= dt) < 0) { checkT = 0.4; check(); }
       if (c.mouse.x !== user.x || c.mouse.y !== user.y) { user.x = c.mouse.x; user.y = c.mouse.y; user.t = t; idle = 0; }
-      const stop = reading();
+      const stop = reading() || (pl && !setEl.hidden);
       if (heart.go) heart.go();
-      if (phase === 'menu' && !stop) { idle += dt; const i = btnAt(user.x * W - OX, user.y * H); if (i >= 0 && i !== sel && t - user.t < 0.2) { sel = i; sfx.tick(); } }
+      if (later) waiting(dt, stop);
+      else if (phase === 'menu' && !stop) { idle += dt; const i = btnAt(user.x * W - OX, user.y * H); if (i >= 0 && i !== sel && t - user.t < 0.2) { sel = i; sfx.tick(); } }
       if (phase === 'battle' && !stop) battle(dt * (calm ? 0.75 : 1));
       if (phase === 'fight' && !stop) fighting(dt);
       quake = Math.max(0, quake - dt * 3.4); heart.hit = Math.max(0, heart.hit - dt);
-      if (kr > 0 && !stop && (krT += dt) > 0.8) { krT = 0; kr--; hp = Math.max(1, hp - 1); }
-      const aim = phase === 'battle' && !stop && Math.abs(user.x * W - OX - 323) < (box[2] - box[0]) / 2 && user.y * H > box[1] && user.y * H < box[3];
+      if (kr > 0 && !stop && (krT += dt) > (pl ? 0.5 : 0.8)) { krT = 0; kr--; hp = Math.max(1, hp - 1); }
+      const aim = phase === 'battle' && !stop && !(pl && !pl.steer) && Math.abs(user.x * W - OX - 323) < (box[2] - box[0]) / 2 && user.y * H > box[1] && user.y * H < box[3];
       if (aim !== root.classList.contains('aim')) root.classList.toggle('aim', aim);
       draw(dt);
     },
     async leave() {
-      gone = true; window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      gone = true; if (pl) pl.end('skip'); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
       stage.classList.remove('bn-box', 'bn-talk', 'bn-hush');
-      if (sel >= 0) { heart.x = BTN[sel] + 17; heart.y = 454; }
+      if (sel >= 0) { heart.x = BTN[sel] + 17; heart.y = 454; } else if (later) { heart.x = 320; heart.y = 320; }
       heart.on = true; phase = 'out'; sfx.tick(); await sleep(fast ? 40 : 170);
       phase = 'black'; await sleep(fast ? 20 : 110);
     },

@@ -17,6 +17,7 @@ html, body {
   container-type: size;
   overflow: hidden;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
   cursor: default;
 }
 #view {

@@ -60,6 +60,9 @@ export const GAMES = [
       { who: 'clawd', text: '조리 로봇 1호, 출동 준비 끝! 접시부터 나를게요.' },
       { who: 'codex', text: '소스 대포 장전 완료. 색칠할 곳만 찍어 주세요.', cue: 'paint' },
       { who: 'none', text: '소금이 부족합니다. 소금을 더 채취하십시오.', cue: 'short' },
+      { who: 'none', text: '주방이 공격받고 있습니다!', cue: 'rush', play: {
+        win: { who: 'clawd', text: '막았다! 손님, 지휘가 보통이 아니신데요?' },
+        lose: { who: 'clawd', text: '괜찮아요! 저 벌레떼, 원래 엄청 빨라요.' } } },
     ],
   },
   {
@@ -82,6 +85,9 @@ export const GAMES = [
       { who: 'bones', text: '* 불이 꺼졌어요. 뼈만 남은 셰프가 나타났어요!' },
       { who: 'bones', text: '배고픈 손님은 그냥 못 보내 드려요.', cue: 'flame' },
       { who: 'bones', text: '디저트까지 다 드셔야 문이 열려요.', cue: 'bones' },
+      { who: 'bones', text: '* 이번에는 손님 차례예요!', cue: 'turn', play: {
+        win: { who: 'bones', text: '* 이겼어요! 경험치는 0점이지만, 배는 불러요.' },
+        lose: { who: 'bones', text: '* 괜찮아요. 디저트는 안 도망가요.' } } },
     ],
   },
   {
@@ -91,7 +97,7 @@ export const GAMES = [
     music: { embed: 'https://embed.music.apple.com/us/album/pull-up-a-chair-main-title/1810458724?i=1810458739', loop: 'assets/music/loop_tavern.ogg' },
     lines: [
       { who: 'codex', text: '제 턴은 끝! 클로드, 막을 카드 있어요?', cue: 'rival', wait: true },
-      { who: 'clawd', text: '있죠. 마나 열\u00a0개, 전부 쓸게요!', cue: 'fire', wait: true },
+      { who: 'clawd', text: '있죠. 마나 열\u00a0개, 전부 쓸게요!', cue: 'fire', wait: true, play: {} },
       { who: 'clawd', text: '전설 카드, {OWNER} 님 등장!', cue: 'card', wait: true },
       { who: 'codex', text: '…어? 저도 이쪽 편이네요?', cue: 'call', wait: true },
     ],
