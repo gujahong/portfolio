@@ -39,8 +39,6 @@ const smooth = (k) => k * k * (3 - 2 * k);
 const realSleep = (ms) => new Promise((r) => setTimeout(r, ms / SPEED));
 const stage = document.getElementById('stage');
 const canvas = document.getElementById('view');
-const hud = document.getElementById('hud-engine');
-const hudObjects = document.getElementById('hud-objects');
 const startEl = document.getElementById('start');
 const startBtn = document.getElementById('start-btn');
 const counterEl = document.getElementById('counter');
@@ -247,11 +245,6 @@ const anims = [];
 function tween(dur, fn) {
   return new Promise((r) => anims.push({ t: 0, dur: Math.max(dur, 0.001), fn, r }));
 }
-let hudCount = 4;
-function setHud(n) {
-  hudCount = n;
-  hudObjects.textContent = `오브젝트 ${n}`;
-}
 let assets = null;
 let place = null;
 let placeL = null;
@@ -437,7 +430,6 @@ async function buildPlace() {
   let landedCount = 0;
   const onLand = (it) => {
     landedCount += 1;
-    if (it.name !== 'counter') setHud(hudCount + 1);
     const size01 = THREE.MathUtils.clamp(it.size / 4, 0, 1);
     it.node.getWorldPosition(tmpW);
     sfx.thud(size01, THREE.MathUtils.clamp(tmpW.x / 2.5, -0.8, 0.8));
@@ -469,7 +461,6 @@ async function buildPlace() {
   await waitUntil(() => !place.busy);
   codex.lookAt(null);
   world.setExtras(false);
-  setHud(hudCount - 2);
   await wait(0.35);
   return landedCount;
 }
@@ -481,7 +472,6 @@ function paintPlace(style) {
   paint.setInk(PLACE.ink);
   codex.setInk(PLACE.ink);
   codex.setPose('paint');
-  hud.classList.add('gone');
   STROKES.forEach((s, i) => {
     realSleep(s[4] * 1000).then(() => sfx.swish((s[5] * 0.9) / SPEED, i % 2 ? -0.4 : 0.4));
   });
@@ -1009,7 +999,6 @@ async function story() {
   await wait(0.35);
   clawd.lookAt(null);
   await flying;
-  setHud(hudCount + 1);
   clawd.hop();
   codex.setFace('^_^');
   await wait(0.7);
@@ -1181,8 +1170,6 @@ async function shot(name) {
   g.drawImage(canvas, 0, 0);
   const sr = stage.getBoundingClientRect();
   const sx = W / sr.width;
-  const hudText = [...hud.children].map((s) => s.textContent).join('    ');
-  drawOverlay(g, hud, sx, sr, hudText);
   drawOverlay(g, counterEl, sx, sr, '');
   for (const id of ['counter-label', 'counter-num', 'counter-note']) drawOverlay(g, document.getElementById(id), sx, sr);
   for (const el of [card.el, ...card.el.querySelectorAll('*')]) drawOverlay(g, el, sx, sr, el.children.length ? '' : undefined);
@@ -1267,7 +1254,6 @@ const dev = {
       drink: drinkKey,
       style: currentStyle,
       look: currentLook,
-      hud: hudCount,
       codex: codex ? codex.group.position.toArray().map((v) => +v.toFixed(3)) : null,
       cam: camera.position.toArray().map((v) => +v.toFixed(3)),
       finished: dev.finished,
@@ -1325,7 +1311,6 @@ const dev = {
     camMove.to = VIEWS.SEAT;
     camMove.k = 1;
     startEl.classList.add('gone');
-    hud.classList.add('gone');
     dialog.hide();
     music.play(JAZZ);
     return this.state();

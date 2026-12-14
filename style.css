@@ -24,23 +24,6 @@ html, body {
   inset: 0;
   display: block;
 }
-.hud-engine {
-  position: absolute;
-  left: 1.2cqw;
-  top: 1.2cqw;
-  display: flex;
-  gap: 1.4cqw;
-  padding: 0.5cqw 1.1cqw;
-  font-size: 1.05cqw;
-  color: #dfe2e6;
-  background: rgba(40, 42, 46, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 0.4cqw;
-  transition: opacity 0.8s ease;
-}
-.hud-engine .hud-title { color: #fff; font-weight: 700; }
-.hud-engine .hud-dim { color: #9aa0a8; }
-.hud-engine.gone { opacity: 0; }
 .fanmark {
   position: absolute;
   right: 5.4cqw;
