@@ -97,7 +97,11 @@ export function createPlayer(stage, { sfx, music, dialog, text, reduceMotion = (
     if (e.origin !== YT_FROM || !now || !now.iframe || e.source !== now.iframe.contentWindow) return;
     let d = null;
     try { d = JSON.parse(e.data); } catch (err) { return; }
-    if (d && d.info && typeof d.info === 'object' && d.info.currentTime > 0.2) now.playing = true;
+    const o = d && d.info;
+    if (!o || typeof o !== 'object') return;
+    if (o.playerState !== undefined) now.state = o.playerState;
+    if (now.state === 1 && o.currentTime > 0.2) now.playing = true;
+    else if (now.playing && now.state === -1 && !now.own) { setKind(now, 'loop'); own(now); }
   });
   async function press(p) {
     if (!p.done || p.pressed) return;
