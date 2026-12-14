@@ -132,6 +132,7 @@ export function createClawd(assets, opts = {}) {
     setSkin,
     get skin() { return skin; },
     get mugName() { return mugName; },
+    get heldMug() { return (skins.find((s) => s.theme === skin) || skins[0]).mug; },
     setHat(on, pop = false) {
       hatOn = on;
       for (const k of skins) if (k.hat) { k.hat.visible = on; k.hat.scale.copy(k.hat.userData.rs); }

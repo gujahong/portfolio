@@ -496,8 +496,6 @@ function paintPlace(style) {
       codex.setFollow(null);
       codex.setPose('idle');
       codex.goHome();
-      clawd.setMug(DRINKS[drinkKey].mug);
-      clawd.setWipe(true);
       clawd.setHat(true, true);
       codex.setHat(true, true);
       codex.setGlow(false);
@@ -533,7 +531,6 @@ async function lampScene(style) {
   screenFilter.set(style, r ? 0.8 : 1.8);
   await moveCamera(VIEWS.SEAT, r ? 1.2 : 2.2);
 }
-const easeOutBack = (k) => 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
 function makeCup(mugName) {
   const cup = takeProp(assets.props, mugName);
   cup.traverse((m) => { if (m.isMesh && !(m.material && m.material.userData.fx)) { m.castShadow = true; m.receiveShadow = true; } });
@@ -543,22 +540,33 @@ function makeCup(mugName) {
 async function serveDrink(kind) {
   const D = DRINKS[kind];
   const r = reduceMotion();
+  sfx.pop();
+  clawd.setMug(D.mug);
+  await wait(r ? 0.5 : 0.95);
   const cup = makeCup(D.mug);
   guestCup = cup;
-  const from = V(-0.2, COUNTER_TOP, -0.02);
+  const held = clawd.heldMug;
+  const from = V(0, 0, 0);
+  const q0 = cup.quaternion.clone();
+  const s0 = V(1, 1, 1);
+  held.updateWorldMatrix(true, false);
+  held.matrixWorld.decompose(from, q0, s0);
+  const q1 = cup.quaternion.clone().setFromAxisAngle(V(0, 1, 0), 0.2);
   cup.position.copy(from);
-  cup.rotation.y = 0.5;
-  cup.scale.setScalar(0.001);
+  cup.quaternion.copy(q0);
+  cup.scale.copy(s0);
   scene.add(cup);
+  clawd.setTools(false);
   clawd.lookAt(DRINK_SPOT.clone().add(V(0, 0.1, 0.3)));
   clawd.hop(0.05);
-  sfx.pop();
-  await tween(0.28, (k) => cup.scale.setScalar(Math.max(0.001, D.size * easeOutBack(k))));
   sfx.swish(0.45, -0.3);
-  await tween(r ? 0.3 : 0.7, (k) => {
-    const e = 1 - Math.pow(1 - k, 3);
+  const s1 = V(D.size, D.size, D.size);
+  await tween(r ? 0.3 : 0.85, (k) => {
+    const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     cup.position.lerpVectors(from, DRINK_SPOT, e);
-    cup.rotation.y = 0.5 - 0.3 * e;
+    cup.position.y += Math.sin(Math.PI * e) * 0.09;
+    cup.quaternion.slerpQuaternions(q0, q1, e);
+    cup.scale.lerpVectors(s0, s1, e);
   });
   sfx.thud(0.04, -0.3);
   clawd.lookAt(null);
@@ -919,8 +927,32 @@ function menuView() {
   const target = V(tmpW.x, tmpW.y + 0.04, tmpW.z);
   return frameAt(V(side * 0.7, 1.5, -0.8), target, -0.12, 0.08);
 }
+async function talksScene() {
+  const T = ENDING.talks;
+  if (!T) return;
+  const num = document.getElementById('counter-num');
+  document.getElementById('counter-label').textContent = fill(T.label);
+  document.getElementById('counter-note').textContent = T.note;
+  const show = (v) => { num.textContent = `${Math.round(v).toLocaleString('ko-KR')}${T.unit}`; };
+  show(0);
+  counterEl.classList.add('on');
+  let last = 0;
+  const roll = tween(reduceMotion() ? 0.01 : 2.4, (k) => {
+    const e = 1 - Math.pow(1 - k, 3);
+    show(T.count * e);
+    if (Math.floor(e * 24) > last) { last = Math.floor(e * 24); sfx.tick(); }
+  });
+  await dialog.say(T.lines[0].who, fill(T.lines[0].text));
+  await roll;
+  codex.setFace('^_^');
+  for (const L of T.lines.slice(1)) await dialog.say(L.who, fill(L.text));
+  await snap('talks');
+  codex.setFace('>_');
+  counterEl.classList.remove('on');
+}
 async function ending() {
   await moveCamera(VIEWS.SEAT, 1.5);
+  await talksScene();
   clawd.hop();
   codex.setPose('wave');
   await dialog.say('claude', fill(ENDING.thanks));
@@ -1283,7 +1315,7 @@ const dev = {
     lightK = 1;
     lightTween = null;
     clawd.setMug(D.mug);
-    clawd.setWipe(true);
+    clawd.setTools(false);
     clawd.setHat(true);
     codex.setHat(true);
     codex.setGlow(false);
