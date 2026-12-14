@@ -21,7 +21,6 @@ import { createDishVideo } from './dishvideo.js';
 import { createHomage } from './homage.js';
 import { createPlayer } from './player.js';
 import { createLab } from './lab.js';
-import { createTrailer } from './trailer.js';
 import { OPENING, ABOUT, GAMES, COURSE_UI, COURSE, DESSERT, CLOSING, RECEIPT, ENDING } from './script.js';
 const OWNER = '구자홍';
 const fill = (s) => s.replaceAll('{OWNER}', OWNER);
@@ -231,7 +230,6 @@ function grabFrame() {
 homage = createHomage(stage, { sfx, dialog, fill, reduceMotion, grabFrame, pauseRendering: (on) => pauseRendering(on) });
 const player = createPlayer(stage, { sfx, music, dialog, text: ABOUT.player });
 const lab = createLab(stage, { sfx });
-const trailer = createTrailer(stage, { sfx });
 let revealFx = null;
 let gameTime = 0;
 const timers = [];
@@ -755,20 +753,11 @@ async function reopenScene(D, N) {
   return last;
 }
 async function dessertScene() {
-  const D = DESSERT;
-  const T = D.trailer;
-  trailer.prepare(T);
-  const last = await presentDish(D);
-  await say(last);
+  await say(await presentDish(DESSERT));
   card.revealAll();
-  if (SHOTS) waitUntil(() => document.querySelectorAll('#choices button').length === 1).then(() => wait(0.8)).then(() => snap('dessert_prompt'));
-  await dialog.choose(T.who, fill(T.prompt), [{ key: 'play', label: T.button }], { auto: 'play', autoDelay: SHOTS ? 1800 : undefined });
   dialog.hide();
   card.hide();
   dishVideo.hide();
-  music.duck(0, 0.6);
-  await trailer.open(T, { onCover: () => pauseRendering(true), onLeave: () => pauseRendering(false) });
-  music.duck(1, 1.5);
   lightsBack();
 }
 async function closingScene() {
@@ -1323,7 +1312,6 @@ const dev = {
   get lab() { return lab; },
   receipt() { return receiptScene(); },
   receiptData,
-  get trailer() { return trailer; },
   get printer() { return printer; },
   get music() { return music; },
   get sfx() { return sfx; },

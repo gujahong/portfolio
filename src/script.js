@@ -309,15 +309,8 @@ export const DESSERT = {
     { who: 'clawd', text: '9일 동안 큰 방향 네 개를 거쳤어요. 방향마다 프로토타입을 만들어 해 보고 골랐죠.', slot: 'story1' },
     { who: 'codex', text: '블랙홀은 그림이 아니에요. 화면의 점마다 빛을 쏘고, 그 빛이 중력에 휘는 길을 물리 식으로 따라가서 그려요.' },
     { who: 'codex', text: '엔진은 Godot에서 Unity로 옮겼어요. 좌표와 숫자를 그대로 쓰게 해 주는 중간 층을 먼저 만들고, 그 위에 약 2만 3천 줄을 C#으로 옮겼죠.', slot: ['story2', 'people'] },
+    { who: 'clawd', text: '아직 초반이라서 보여 드릴 게 많이 없어요. 죄송해요.' },
   ],
-  trailer: {
-    who: 'clawd',
-    prompt: '아직 만드는 중이라, 트레일러로 먼저 보여 드릴게요.',
-    button: '▶ 트레일러 보기',
-    skip: '건너뛰기',
-    video: 'assets/videos/web/blackhole_trailer.mp4',
-    volume: 0.8,
-  },
   receipt: { text: '만드는 중' },
 };
 export const CLOSING = {

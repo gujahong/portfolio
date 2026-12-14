@@ -322,12 +322,6 @@
 .lab-title { font-size: 1.5cqw; font-weight: 700; color: #1d1a17; }
 .lab-view { position: relative; flex: 1; overflow: hidden; }
 .lab-view iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; }
-#trailer { position: absolute; inset: 0; z-index: 60; background: #000; opacity: 0; transition: opacity 0.5s ease; }
-#trailer[hidden] { display: none; }
-#trailer.on { opacity: 1; }
-#trailer video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
-#trailer .tour-skip { right: 2%; opacity: 0.55; transition: opacity 0.2s; }
-#trailer:hover .tour-skip, #trailer .tour-skip:focus-visible { opacity: 1; }
 .tr-play { position: absolute; left: 50%; top: 50%; width: 7cqw; height: 7cqw; margin: -3.5cqw 0 0 -3.5cqw; padding: 0 0 0 0.6cqw; border: 0; border-radius: 50%; font-size: 2.8cqw; line-height: 1; color: #fffaf3; background: rgba(200, 85, 61, 0.92); cursor: pointer; }
 .tr-play[hidden] { display: none; }
 @media (pointer: coarse) and (max-height: 500px) {
