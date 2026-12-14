@@ -36,9 +36,11 @@ export function createPlayer(stage, { sfx, music, dialog, text, reduceMotion = (
     el.inert = true;
     el.innerHTML = `
       <div class="pl-head"><span></span></div>
-      <div class="pl-frame"><div class="pl-wait">노래를 가져오는 중…</div></div>
+      <div class="pl-frame"><div class="pl-wait">노래를 가져오는 중…</div><div class="pl-secret"><i>?</i><div><b></b><span></span></div></div></div>
       <div class="pl-foot"><button type="button" data-k="quiet"></button><button type="button" data-k="skip"></button></div>`;
     el.querySelector('.pl-head span').textContent = `♪ ${G.title}`;
+    el.querySelector('.pl-secret b').textContent = text.secret;
+    el.querySelector('.pl-secret span').textContent = text.secretSub;
     el.querySelector('[data-k="quiet"]').textContent = text.quiet;
     el.querySelector('[data-k="skip"]').textContent = text.skip;
     box.appendChild(el);

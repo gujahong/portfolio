@@ -39,6 +39,8 @@ export const ABOUT = {
   ],
   player: {
     hint: '▶ 재생을 누르면 시작해요',
+    secret: '어떤 노래일까요?',
+    secretSub: '재생을 누르면 알려 드려요',
     again: '안 들리면 ▶ 한 번 더!',
     fallback: '▶ 시작하기',
     quiet: '노래 없이 보기',
@@ -345,7 +347,7 @@ export const RECEIPT = {
 };
 export const ENDING = {
   talks: {
-    count: 17964,
+    count: 18114,
     label: '{OWNER} 님이 AI에게 건넨 말',
     unit: '번',
     note: '2026년 7월 27일 ~ 12월 14일 · 141일',
