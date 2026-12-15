@@ -322,7 +322,7 @@ function tavernScene(c, G) {
     e.style.left = `${clamp(x + 1.5, 4, 74).toFixed(1)}%`; e.style.top = `${(y - 17).toFixed(1)}%`;
     setTimeout(() => e.remove(), 2200);
   }
-  const GOALS = { gold: '전설 카드를 전장으로 끌어 올리세요!', end: '턴 종료를 누르면 마나가 다시 차요!' };
+  const GOALS = { gold: '전설 카드를 전장으로 끌어올리세요!', end: '턴 종료를 누르면 마나가 다시 차요!' };
   function showGuide() {
     const g = duel.guide, k = turn ? `${g.kind}${g.arrow ? '+' : ''}${g.busy ? '-' : ''}` : '';
     if (g.kind === 'gold' && g.arrow) point.style.left = `${(g.x + 6).toFixed(1)}%`; else if (point.style.left && g.kind === 'end') point.style.left = '';

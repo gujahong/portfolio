@@ -1551,7 +1551,7 @@ export async function createDuel({ three, sfx, reduce }) {
     ray.setFromCamera(ndc, camera);
     let best = null;
     const list = [
-      ...hand.filter((c) => !c.away && c.deal > 0.9).map((c) => ({ p: c, card: c, run: () => { focus = focus === c ? null : c; sfx.flip(0.5); } })),
+      ...hand.filter((c) => !legend.visible && !c.away && c.deal > 0.9).map((c) => ({ p: c, card: c, run: () => { focus = focus === c ? null : c; sfx.flip(0.5); } })),
       ...[...tokens.me, ...tokens.foe].filter((q) => q.visible && !q.away).map((q) => ({ p: q, run: () => { q.kick(5, rnd(-5, 5), rnd(-6, 6)); sfx.thud(0.35, 0); dustRing(q.home, 5, 1.4, 0.5); if (q === legend) { sparkle(q.home.clone().setY(1), 24, 5); sfx.sparkle(); sheen(q, 0.9); } } })),
     ];
     for (const o of list) { const h = ray.intersectObject(o.p.face, false)[0]; if (h && (!best || h.distance < best.d)) best = { d: h.distance, o }; }

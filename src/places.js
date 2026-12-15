@@ -73,7 +73,7 @@ export function placeLights(setKey, root) {
     const pt = at.plate ? arr(at.plate) : p0.target;
     const off = at.plateFrom ? arr(at.plateFrom) : (S.spots.plate.from || [p0.pos[0] - p0.target[0], p0.pos[1] - p0.target[1], p0.pos[2] - p0.target[2]]);
     const { from: _pf, ...plateSpot } = S.spots.plate;
-    sp.plate = fullSpot({ ...p0, ...plateSpot, target: pt, pos: [pt[0] + off[0], pt[1] + off[1], pt[2] + off[2]], i: S.spots.plate.i * (P.plate ?? 1) });
+    sp.plate = fullSpot({ ...p0, ...plateSpot, target: pt, pos: [pt[0] + off[0], pt[1] + off[1], pt[2] + off[2]], i: S.spots.plate.i * (P.plate ?? 1) * (at.plateK ?? 1) });
     for (const who of ['clawd', 'codex']) {
       if (!at[who]) continue;
       const c = arr(at[who]);

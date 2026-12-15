@@ -692,10 +692,11 @@ async function revealDish(D, opts = {}) {
 async function presentDish(D, { covered = false, big = false } = {}) {
   const r = reduceMotion();
   dishVideo.prepare(D);
+  const cleared = !covered && atPlate ? service.clear() : null;
   for (const L of D.intro) await say(L);
   dialog.hide();
   if (!covered) {
-    if (atPlate) await service.clear();
+    await cleared;
     service.setIcon(D.key, icons[D.key]);
     const cam = atPlate ? null : moveCamera(plateView(), r ? 0.8 : 1.3);
     atPlate = true;
@@ -835,6 +836,7 @@ async function course(startKey = null) {
 const PRINTER_SPOT = { x: -0.9, z: 0.26, yaw: 0.22 };
 const RECEIPT_FX = { scale: 0.62, alpha: 0.8, back: 0.03, front: 0.02, push: 0.1 };
 const RECEIPT_CAM_SIDE = 0.2;
+const RECEIPT_READ = 0.4;
 const RECEIPT_SPOT_FROM = 0.95;
 function receiptData() {
   const items = [...COURSE, DESSERT].filter((c) => c.card.people).map((c) => {
@@ -896,7 +898,7 @@ async function receiptScene() {
   });
   await wait(r ? 0.4 : 1.0);
   await snap('receipt_total');
-  setLight(placeL.reveal('settle', atTotal()), REVEAL_T.settleBig);
+  setLight(placeL.reveal('settle', { ...atTotal(), plateK: RECEIPT_READ }), REVEAL_T.settleBig);
   await dialog.say('claude', fill(RECEIPT.lines.total));
   await dialog.say('claude', fill(RECEIPT.lines.totalCount.replace('{TOTAL}', data.total.toLocaleString('ko-KR'))));
   codex.setFace('>_');

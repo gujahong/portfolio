@@ -512,7 +512,7 @@ export function bonesScene(c) {
     const text = pl.n > 3 ? MENUS[4] : hp < 7 && pl.food.length ? '* 배고파요. 양념이 필요해요!' : pl.n > 1 && spare() ? `${MENUS[pl.n]}\n* 이제 봐줄 수 있을 것 같아요.` : MENUS[pl.n];
     phase = 'menu'; boxTo = MENU; sel = pl.last; heart.on = false; pose = null; face = 'open'; idle = 0;
     if (pl.first) { write(say.box, text); inkAll(); } else { while (box[1] !== MENU[1] || box[0] !== MENU[0]) yield; pl.q.length = 0; write(say.box, text); }
-    if (!pl.told) hint(...(pl.touch ? ['눌러서 고르기'] : ['← → 고르기 · Z 확인', '마우스로 눌러도 돼요']));
+    if (!pl.told) hint(...(pl.touch ? ['눌러서 고르기'] : ['← → 고르기 · Enter 확인', '마우스로 눌러도 돼요']));
     let open = pl.first ? want : -1; pl.first = false; want = -1;
     const go = (n) => { if (n !== sel) { sel = n; sfx.tick(); } };
     for (;;) {
