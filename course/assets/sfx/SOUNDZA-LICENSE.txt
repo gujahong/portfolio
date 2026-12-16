@@ -1,0 +1,17 @@
+Free for commercial use, no attribution needed: https://soundza.com/license
+If this project is shared publicly, a link to soundza.com is appreciated, e.g. 'Sound effects: soundza.com'.
+
+- glass.ogg (soundza-glass-shattering-loudly.wav) — "Glass Shattering Loudly" — https://soundza.com/sound/glass-shattering-loudly
+- slash.ogg (soundza-bamboo-sword-slash.wav) — "Bamboo Sword Slash" — https://soundza.com/sound/bamboo-sword-slash
+- fire.ogg (soundza-fire-spell-1.wav) — "Fire Spell 1" — https://soundza.com/sound/fire-spell-1
+- boing.ogg (soundza-cartoon-jaw-harp-boing.wav) — "Cartoon Jaw Harp Boing" — https://soundza.com/sound/cartoon-jaw-harp-boing
+- bounce.ogg (soundza-trampoline-bounce-long.wav) — "Trampoline Bounce Long" — https://soundza.com/sound/trampoline-bounce-long
+- squeak.ogg (soundza-squeaky-toy-squeak.wav) — "Squeaky Toy Squeak" — https://soundza.com/sound/squeaky-toy-squeak
+- crash.ogg (soundza-tile-stone-metal-crash.wav) — "Tile Stone Metal Crash" — https://soundza.com/sound/tile-stone-metal-crash
+- whistle.ogg (soundza-cartoon-fall-whistle.wav) — "Cartoon Fall Whistle" — https://soundza.com/sound/cartoon-fall-whistle
+- bonk.ogg (soundza-cartoon-thud-impact.wav) — "Cartoon Thud Impact" — https://soundza.com/sound/cartoon-thud-impact
+- mug.ogg (soundza-ceramic-mug-setting-down.wav) — "Ceramic Mug Setting Down" — https://soundza.com/sound/ceramic-mug-setting-down
+- fireplace.ogg (soundza-bright-fireplace-crackle.wav) — "Bright Fireplace Crackle" — https://soundza.com/sound/bright-fireplace-crackle
+- splat.ogg (soundza-slime-2.wav) — "Slime 2" — https://soundza.com/sound/slime-2-2
+- servo.ogg (soundza-servo-motor-click.wav) — "Servo Motor Click" — https://soundza.com/sound/servo-motor-click
+- beep.ogg (soundza-low-robotic-confirmation-beep.wav) — "Low Robotic Confirmation Beep" — https://soundza.com/sound/low-robotic-confirmation-beep

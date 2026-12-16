@@ -1,0 +1,9 @@
+Free for commercial use, no attribution needed: https://soundza.com/license
+If this project is shared publicly, a link to soundza.com is appreciated, e.g. 'Sound effects: soundza.com'.
+
+- jazz.ogg (soundza-late-night-jazz-lounge-2.wav) — "Late-Night Jazz Lounge 2" — https://soundza.com/sound/late-night-jazz-lounge-2 [AI-generated]
+- loop_command.ogg (gritty-space-western-synth-rock-twangy.wav) — made with soundza generate_music, id qujr76krdr8qkv8rjyzg1aax [AI-generated]
+- loop_slash.ogg (slick-acid-jazz-funk-loop-punchy.wav) — made with soundza generate_music, id eknqjdkyfcgwmrw7ww17h3p2 [AI-generated]
+- loop_bones.ogg (8-bit-chiptune-loop-in-a-minor.wav) — made with soundza generate_music, id qoi23wqbnr0x7y30mwa84544 [AI-generated]
+- loop_tavern.ogg (cozy-fantasy-tavern-folk-loop-fiddle.wav) — made with soundza generate_music, id ml8v5h6w5516nn89ap3jbuxf [AI-generated]
+- loop_parade.ogg (silly-hyper-cute-cartoon-march-kazoo-and.wav) — made with soundza generate_music, id jx90ewju4ol9j3g01h028azh [AI-generated]
