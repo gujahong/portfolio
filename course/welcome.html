@@ -65,7 +65,15 @@ button:focus-visible{outline:3px solid #7f4724;outline-offset:4px}
   </article>
 </dialog>
 <script>
-document.getElementById('welcome').showModal();
+const welcome = document.getElementById('welcome');
+const course = document.getElementById('course');
+// On small screens a second tap at the same spot can hit the game's Start button.
+document.getElementById('dismiss').addEventListener('click', event => {
+  if (!event.detail) return;
+  course.inert = true;
+  setTimeout(() => { course.inert = false; }, 400);
+});
+welcome.showModal();
 </script>
 </body>
 </html>
