@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>구자홍의 게임 코스 요리</title>
+<style>
+@font-face{font-family:Menu;src:url('./fonts/bbdfea1292.woff2') format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#1b1512;color:#37251c;font-family:Menu,"Malgun Gothic",sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+dialog{--rust:#a53f24;--line:#c69b6a;color:inherit;width:min(660px,calc(100% - 30px));max-width:none;max-height:calc(100% - 24px);padding:9px;border:0;border-radius:17px;background:#fff5e2;box-shadow:0 22px 78px #10050077,0 3px 7px #1c090c4d;text-align:center}
+dialog::backdrop{background:radial-gradient(ellipse at 50% 55%,#432b1a66,#160d08cc);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+article{padding:32px 20px 34px;border:1px solid var(--line);border-radius:10px;background:radial-gradient(ellipse at 50% 40%,#fffbf4 12%,transparent 82%)}
+.trim{display:flex;align-items:center;justify-content:center;gap:16px;color:var(--rust)}
+.trim:before,.trim:after{content:"";width:64px;height:1px;background:var(--line)}
+h1{margin:17px 0 21px;font-size:clamp(23px,4vw,31px);letter-spacing:-.045em;font-weight:800;word-break:keep-all}
+p{margin:0 auto;color:#4a3328;font-size:18px;line-height:1.75;letter-spacing:-.028em;word-break:keep-all;text-wrap:balance}
+p+p{margin-top:14px}
+p span{display:block}
+.action{margin:28px auto 0}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:15px;min-width:188px;min-height:52px;max-width:100%;padding:12px 25px;border:0;border-radius:10px;background:var(--rust);box-shadow:0 3px 0 #722915;color:#fffaf1;cursor:pointer;font:700 19px/1.35 Menu,"Malgun Gothic",sans-serif;text-decoration:none;letter-spacing:-.03em}
+button:disabled{cursor:progress;background:#856453;box-shadow:0 3px 0 #61483c}
+button:enabled:hover,a:hover{background:#8f321d}
+button:focus-visible,a:focus-visible{outline:3px solid #7f4724;outline-offset:4px}
+[hidden]{display:none!important}
+#notice:not(:empty){margin-top:16px;font-size:15px}
+@media(max-width:620px){
+ dialog{padding:6px}
+ article{padding:25px 14px 27px}
+ p{font-size:clamp(15px,4.15vw,17px);max-width:26em;line-height:1.65}
+ p span{display:inline}
+ h1{margin:15px 0}
+ .action{margin-top:22px}
+}
+@media(max-height:510px){
+ article{padding-block:12px}
+ .trim{display:none}
+ h1{margin:0 0 8px;font-size:21px}
+ p{font-size:15px;line-height:1.48}
+ p+p{margin-top:8px}
+ .action{margin-top:14px}
+ button,a{min-height:40px;padding:8px 20px;font-size:16px}
+}
+</style>
+</head>
+<body>
+<iframe title="구자홍의 게임 코스 요리" id="course" src="./" allow="autoplay; fullscreen" allowfullscreen></iframe>
+<dialog id="welcome" aria-labelledby="title" aria-describedby="note">
+  <article>
+    <div class="trim" aria-hidden="true">
+      <svg width="58" height="40" viewBox="0 0 58 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 29C7 17 17 8 29 8s22 9 22 21M29 8V6m-3-3h6M3 30h52l-5 6H8z"/>
+        <path d="M15 23c1-4 4-7 8-8" stroke-width="2"/>
+      </svg>
+    </div>
+    <h1 id="title">제가 만든 웹 게임입니다.</h1>
+    <div id="note">
+      <p>두 셰프의 이야기와 게임이 이어지는 흐름에 가장 공을 들였습니다.<br>
+      <span>처음 오신 분도 이야기를 따라가다 보면 제가 준비한 모든 것을</span>
+      <span>자연스럽게 체험하실 수 있기를 바랐습니다.</span></p>
+      <p>자세한 내용은 안에서 확인하실 수 있습니다. 잘 부탁드립니다.</p>
+    </div>
+    <div class="action">
+      <button id="enter" disabled>코스 준비 중…</button>
+      <a href="./" id="fallback" hidden>게임 직접 열기</a>
+    </div>
+    <p id="notice" role="status"></p>
+  </article>
+</dialog>
+<script>
+const course = document.getElementById('course');
+const welcome = document.getElementById('welcome');
+const enter = document.getElementById('enter');
+const fallback = document.getElementById('fallback');
+const notice = document.getElementById('notice');
+welcome.showModal();
+let timer;
+const began = Date.now();
+function prepare() {
+  const game = course.contentDocument;
+  const button = game?.getElementById('start-btn');
+  // Keep the original menu and its shortcuts available if the note is dismissed.
+  const panel = game?.getElementById('start');
+  if (panel) panel.style.visibility='hidden';
+  if (button && !button.disabled && typeof button.onclick === 'function') {
+    fallback.hidden=true;
+    notice.textContent='';
+    enter.hidden=false;
+    enter.disabled=false;
+    enter.textContent='코스 시작';
+    enter.onclick=()=>{
+      welcome.close();
+      if (panel) panel.style.removeProperty('visibility');
+      course.contentWindow.focus();
+      button.click();
+    };
+    return;
+  }
+  if (button?.classList.contains('fail') || Date.now()-began > 30000) {
+    enter.hidden=true;
+    fallback.hidden=false;
+    notice.textContent=button?.classList.contains('fail') ? button.textContent : '준비가 길어지면 게임을 직접 열어 주세요.';
+  }
+  timer=setTimeout(prepare,150);
+}
+welcome.addEventListener('close',()=>{
+  clearTimeout(timer);
+  course.contentDocument?.getElementById('start')?.style.removeProperty('visibility');
+});
+prepare();
+</script>
+</body>
+</html>
